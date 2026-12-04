@@ -1,6 +1,10 @@
 # AI usage
 
-I did most of the work on this lab. I broke the challenge into tasks, defined the checks for each one, and tested operational assumptions on the `dev` cluster. I used Opus to review my changes as I worked and Fable for a final review, tests and fixes.
+I broke the challenge into tasks, defined the checks for each one, and designed and implemented the main structure of the lab.
+Opus reviewed my changes during development. I decided which suggestions to apply.
+I used AI to generate the NetBox inventory script and draft the documentation.
+Fable reviewed the completed lab, ran tests, and applied fixes.
+I personally reviewed every change, including the AI-generated code and fixes. I tested the implementation and the runbook procedures on the `dev` cluster myself.
 
 | Tool or model | Used for |
 |---|---|
