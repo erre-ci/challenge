@@ -1,0 +1,27 @@
+netbox:
+  allowedHosts: [netbox-prod-netbox-prod.apps.crc.testing]
+
+  resources:
+    requests:
+      cpu: 500m
+      memory: 768Mi
+      ephemeral-storage: 50Mi
+    limits:
+      cpu: 1000m
+      memory: 1536Mi
+      ephemeral-storage: 2048Mi
+
+  worker:
+    resources:
+      limits:
+        memory: 768Mi
+
+# Room for a second web pod: a rolling update starts the new one first.
+resourceQuota:
+  hard:
+    requests.cpu: "2"
+    requests.memory: 4Gi
+    limits.cpu: "4"
+    limits.memory: 6Gi
+    pods: "10"
+    persistentvolumeclaims: "4"

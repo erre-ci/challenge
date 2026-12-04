@@ -1,0 +1,22 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: netbox-dev
+  namespace: argocd
+spec:
+  project: netbox
+  source:
+    repoURL: https://github.com/erre-ci/challenge.git
+    targetRevision: main
+    path: charts/netbox
+    helm:
+      # Argo CD does not run Helm test hooks
+      skipTests: true
+      valueFiles: [../../apps/netbox/values.yaml, ../../apps/netbox/values-dev.yaml]
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: netbox-dev
+  syncPolicy:
+    automated: {prune: true, selfHeal: true}
+    syncOptions: [CreateNamespace=true]
+    retry: {limit: 10, backoff: {duration: 30s, factor: 2, maxDuration: 5m}}

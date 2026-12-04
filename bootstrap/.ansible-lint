@@ -1,0 +1,6 @@
+---
+profile: production
+offline: true
+strict: true
+enable_list:
+  - no-log-password

@@ -1,0 +1,4 @@
+# Python >= 3.13, for ansible-core 2.22
+ansible-core==2.22.0
+kubernetes==37.0.3
+PyYAML==6.0.4

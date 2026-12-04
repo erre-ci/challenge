@@ -1,0 +1,12 @@
+dependencies:
+- name: netbox
+  repository: https://charts.netbox.oss.netboxlabs.com/
+  version: 8.4.0
+- name: vault-secrets
+  repository: file://../vault-secrets
+  version: 1.0.0
+- name: network-policies
+  repository: file://../network-policies
+  version: 1.0.0
+digest: sha256:1544566242d98b14f2e07fac492bc12e928a6d38ae7c88c7e09df7ecc2fb96ac
+generated: "2026-12-03T12:52:55.050672+01:00"

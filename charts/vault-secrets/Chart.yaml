@@ -1,0 +1,4 @@
+apiVersion: v2
+name: vault-secrets
+description: Secrets of one consumer, generated once in Vault and copied into a Kubernetes Secret.
+version: 1.0.0

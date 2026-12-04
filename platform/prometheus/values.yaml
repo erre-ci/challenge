@@ -1,0 +1,32 @@
+# Alerting is off. It is ready in values-alerting.yaml, which is not loaded.
+alertmanager:
+  enabled: false
+kube-state-metrics:
+  enabled: false
+prometheus-node-exporter:
+  enabled: false
+prometheus-pushgateway:
+  enabled: false
+configmapReload:
+  prometheus:
+    resources: {requests: {cpu: 10m, memory: 24Mi}, limits: {cpu: 100m, memory: 64Mi}}
+server:
+  # Selected by NetBox network policy.
+  podLabels: {lab/role: metrics-scraper}
+  fullnameOverride: prometheus-server
+  retention: 2d
+  retentionSize: 512MB
+  persistentVolume:
+    enabled: false
+  # OpenShift restricted-v2 assigns UID and fsGroup itself.
+  securityContext:
+    runAsUser: null
+    runAsGroup: null
+    fsGroup: null
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      cpu: 500m
+      memory: 768Mi

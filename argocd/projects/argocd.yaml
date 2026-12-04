@@ -1,0 +1,22 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: argocd
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+spec:
+  description: Argo CD and the root Application
+  sourceRepos:
+    - https://argoproj.github.io/argo-helm
+    - https://github.com/erre-ci/challenge.git
+  destinations:
+    - server: https://kubernetes.default.svc
+      namespace: argocd
+  # Everything: the chart brings CRDs and cluster roles. Only Argo CD and the root Application use this project.
+  clusterResourceWhitelist:
+    - group: "*"
+      kind: "*"
+  namespaceResourceWhitelist:
+    - group: "*"
+      kind: "*"

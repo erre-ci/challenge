@@ -1,0 +1,9 @@
+-r requirements.txt
+ansible-lint==26.11.1
+markdown-callouts==0.4.0
+mkdocs==1.6.1
+mkdocs-material==9.8.2
+pymarkdownlnt==0.9.42
+pymdown-extensions==13.1.2
+ruff==0.17.6
+yamllint==1.38.0

@@ -1,0 +1,9 @@
+# The policy of the monitoring namespace, for Prometheus and Grafana.
+ingress:
+  - from: [{namespaceSelector: {matchLabels: {kubernetes.io/metadata.name: openshift-ingress}}}]
+    ports: [{protocol: TCP, port: 3000}]
+egress:
+  # Prometheus scrapes annotated pods (NetBox web); kubelet (cAdvisor) by port
+  - to: [{namespaceSelector: {}}]
+    ports: [{protocol: TCP, port: 8080}]
+  - ports: [{protocol: TCP, port: 10250}]

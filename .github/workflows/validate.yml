@@ -1,0 +1,117 @@
+name: Validate
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+# The images the checks run in, pinned by digest.
+env:
+  DIFF_PREVIEW_IMAGE: dagandersen/argocd-diff-preview:v0.2.18@sha256:8121606a333bc5de9a8d981222f7035f946e970079417ea48bc304d1e94ec332
+  KUBECONFORM_IMAGE: ghcr.io/yannh/kubeconform:v0.8.0@sha256:faffaf43f95aa6425306e1ab8d6fcad72acb9049158f38e574c085ea1ec0f64e
+  KYVERNO_IMAGE: ghcr.io/kyverno/kyverno-cli:v1.20.0@sha256:bd2b8b7c9d550ecf04e0bacaf351adce2f82ce67fd3f291075edcee7f8ab4ab4
+  ACTIONLINT_IMAGE: rhysd/actionlint:1.7.12@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667
+
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: target
+          persist-credentials: false
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          path: base
+          persist-credentials: false
+
+      - name: Require a release tag for NetBox production, on or off
+        run: |
+          # By content, not by file name: every Application that deploys to netbox-prod.
+          find target/argocd -name '*.yaml' -print0 | xargs -0 yq ea -e '
+            [select(.kind == "Application" and .spec.destination.namespace == "netbox-prod") | .spec.source.targetRevision |
+              test("^refs/tags/netbox-v[0-9]+[.][0-9]+[.][0-9]+$")] | all' >/dev/null
+
+      - name: Render the Argo CD Applications
+        run: |
+          ARGOCD_CHART_VERSION=$(yq -e '.spec.sources[] | select(.chart == "argo-cd") | .targetRevision' target/argocd/applications/argocd.yaml)
+          export ARGOCD_CHART_VERSION
+          # A pull request renders its merge commit against main. A push to main renders main against
+          # an empty base: the tool skips the Applications that are the same in both.
+          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
+            target_branch=refs/pull/${{ github.event.number }}/merge
+            base_dir=base
+          else
+            target_branch=main
+            base_dir=empty
+            mkdir -p empty
+          fi
+          # Applications on main render from the PR. prod renders from its tag, and only when the PR changes its
+          # Application. One retry: chart downloads fail now and then.
+          for attempt in 1 2; do
+            docker run --network=host -v /var/run/docker.sock:/var/run/docker.sock \
+              -v "$PWD/$base_dir:/base-branch" -v "$PWD/target:/target-branch" -v "$PWD/output:/output" \
+              -e REDIRECT_TARGET_REVISIONS=main,HEAD \
+              -e TARGET_BRANCH="$target_branch" -e REPO=${{ github.repository }} \
+              -e ARGOCD_CHART_VERSION -e TIMEOUT=400 -e OUTPUT_APP_MANIFESTS=true -e INCLUDE_HELM_HOOKS=true \
+              "$DIFF_PREVIEW_IMAGE" && break
+            [ "$attempt" = 2 ] && exit 1
+          done
+
+      - name: Show what the PR changes in the cluster
+        run: cat output/diff.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Check the manifests against the Kubernetes and CRD schemas
+        env:
+          CRDS: https://raw.githubusercontent.com/datreeio/CRDs-catalog/b50f3fbc45169a14b6d2d3f767b32fd96ef4a3fa
+        run: >-
+          docker run --rm -v "$PWD:/work" -w /work "$KUBECONFORM_IMAGE"
+          -summary -strict -skip CustomResourceDefinition -schema-location default
+          -schema-location "target/.github/crd-schemas/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json"
+          -schema-location "$CRDS/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json"
+          output/target/ target/argocd/
+
+      - name: Check the manifests against the policies in policies/
+        run: |
+          # One Application at a time: dev and prod reuse object names.
+          failed=0
+          for app in output/target/*; do
+            [ -s "$app" ] || { echo "::error::$app rendered nothing"; failed=1; continue; }
+            docker run --rm -v "$PWD:/work" -w /work "$KYVERNO_IMAGE" \
+              apply target/policies/ --resource "$app" || failed=1
+          done
+          exit "$failed"
+
+  lint:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0, ansible-core 2.22 needs Python 3.13
+        with:
+          python-version: "3.13"
+
+      - name: Install lint dependencies
+        run: |
+          python -m pip install --quiet -r bootstrap/requirements-lint.txt -c bootstrap/constraints.txt
+          ansible-galaxy collection install -r bootstrap/requirements.yml
+          # The runner's Helm 3 builds a chart's dependencies only from repositories it knows.
+          helm repo add netbox https://charts.netbox.oss.netboxlabs.com/
+
+      - name: Require the netbox submodule at the commit of the NetBox image tag
+        run: |
+          tag=$(yq -e '.netbox.image.tag' apps/netbox/values.yaml)
+          fork=$(git ls-remote https://github.com/erre-ci/netbox.git "refs/tags/$tag" | cut -f1)
+          [ "$(git rev-parse HEAD:netbox)" = "$fork" ] ||
+            { echo "::error::The netbox submodule is not at the fork's tag $tag ($fork)"; exit 1; }
+
+      - name: Lint Ansible, YAML, shell, Markdown and this workflow
+        run: make lint ACTIONLINT="docker run --rm -v $PWD:/repo -w /repo $ACTIONLINT_IMAGE -color"

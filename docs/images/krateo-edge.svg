@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1360" height="510" viewBox="20 0 1360 510" role="img" aria-labelledby="title description">
+  <title id="title">Krateo: one template, one NetBox per edge site</title>
+  <desc id="description">At the head office an engineer asks Krateo for a site. Krateo, from one template, creates an Argo CD Application for that site. Argo CD pulls the chart and the values from this repository and deploys NetBox on the site's cluster, a portable arm64 system with Kubernetes. Two sites are shown, barracks and building, each with its own NetBox, Vault and monitoring.</desc>
+  <defs>
+    <marker id="m-cncf" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0 0.5 L10 5 L0 9.5 Z" fill="#0086FF"/></marker>
+    <marker id="m-ink" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0 0.5 L10 5 L0 9.5 Z" fill="#000000"/></marker>
+    <g id="i-box"><path d="M3 7l9-4 9 4v10l-9 4-9-4z M3 7l9 4 9-4 M12 11v10"/></g>
+    <g id="i-registry"><path d="M4 4h16v7H4z M4 13h16v7H4z M7 7.5h2 M7 16.5h2"/></g>
+    <g id="i-git"><path d="M7 7v10 M7 13c0-5 10 0 10-6 M5 5a2 2 0 1 0 4 0a2 2 0 1 0-4 0 M5 19a2 2 0 1 0 4 0a2 2 0 1 0-4 0 M15 5a2 2 0 1 0 4 0a2 2 0 1 0-4 0"/></g>
+    <g id="i-terminal"><path d="M3 4h18v16H3z M7 8l4 4-4 4 M13 16h4"/></g>
+    <g id="i-sync"><path d="M5 10a7 7 0 0 1 12-4l3 3 M20 4v5h-5 M19 14a7 7 0 0 1-12 4l-3-3 M4 20v-5h5"/></g>
+    <g id="i-vault"><path d="M5 10h14v11H5z M8 10V7a4 4 0 0 1 8 0v3 M12 14v3"/></g>
+    <g id="i-key"><path d="M15 3a6 6 0 0 0-5 9L3 19v2h4v-3h3v-2l3-3a6 6 0 1 0 2-10z M16 7h.01"/></g>
+    <g id="i-network"><path d="M10 3h4v4h-4z M3 17h4v4H3z M10 17h4v4h-4z M17 17h4v4h-4z M12 7v10 M5 17v-5h14v5"/></g>
+    <g id="i-database"><path d="M4 6c0-2.7 16-2.7 16 0v12c0 2.7-16 2.7-16 0z M4 6c0 2.7 16 2.7 16 0 M4 12c0 2.7 16 2.7 16 0"/></g>
+    <g id="i-layers"><path d="M12 3l9 5-9 5-9-5z M3 13l9 5 9-5 M3 17l9 5 9-5"/></g>
+    <g id="i-metrics"><path d="M3 19h18 M4 14l5-6 4 4 7-7"/></g>
+    <g id="i-dashboard"><path d="M3 4h18v16H3z M3 8h18 M7 16v-3 M12 16v-5 M17 16v-2"/></g>
+    <g id="i-route"><path d="M3 12h13 M12 7l5 5-5 5 M20 4v16"/></g>
+    <g id="i-client"><path d="M3 5h18v11H3z M8 20h8 M12 16v4"/></g>
+    <g id="i-secret"><path d="M4 7h16v12H4z M4 7l8 6 8-6"/></g>
+    <style>
+      text { font-family: "Clarity City", "Noto Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; }
+      .group { font-size: 17px; }
+      .gdetail { font-size: 14.5px; fill: #666666; }
+      .name { font-size: 19px; fill: #000000; }
+      .detail { font-size: 14.5px; fill: #666666; }
+      .lbl { font-size: 15px; paint-order: stroke; stroke-width: 5px; stroke-linejoin: round; }
+      .edge { fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+      .dash { stroke-dasharray: 6 5; }
+    </style>
+  </defs>
+  <rect x="20" width="1360" height="510" rx="18" fill="#ffffff"/>
+  <g transform="translate(0 -90)">
+  <rect x="40" y="110" width="620" height="470" rx="16" fill="#ffffff" stroke="#c4c4c4" stroke-width="1.5"/>
+  <text x="70" y="140" class="group" fill="#000000">Head office</text>
+  <text x="70" y="160" class="gdetail">One cluster that reaches every site</text>
+  <rect x="70" y="190" width="560" height="72" rx="10" fill="#fff" stroke="#d9d9d9" stroke-width="1.2"/>
+  <rect x="88" y="206" width="40" height="40" rx="10" fill="#e6f3ff"/>
+  <use href="#i-client" x="96" y="214" fill="none" stroke="#0086FF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="142" y="223" class="name">Engineer</text>
+  <text x="142" y="243" class="detail">Fills one form per site: name, tier, owner</text>
+  <rect x="70" y="320" width="560" height="72" rx="10" fill="#fff" stroke="#d9d9d9" stroke-width="1.2"/>
+  <rect x="88" y="336" width="40" height="40" rx="10" fill="#e6f3ff"/>
+  <use href="#i-layers" x="96" y="344" fill="none" stroke="#0086FF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="142" y="353" class="name">Krateo</text>
+  <text x="142" y="373" class="detail">One template, one request per site</text>
+  <rect x="70" y="450" width="240" height="72" rx="10" fill="#fff" stroke="#d9d9d9" stroke-width="1.2"/>
+  <rect x="88" y="466" width="40" height="40" rx="10" fill="#e6f3ff"/>
+  <use href="#i-git" x="96" y="474" fill="none" stroke="#0086FF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="142" y="483" class="name">This repository</text>
+  <text x="142" y="503" class="detail">Chart and values</text>
+  <rect x="370" y="450" width="260" height="72" rx="10" fill="#fff" stroke="#d9d9d9" stroke-width="1.2"/>
+  <rect x="388" y="466" width="40" height="40" rx="10" fill="#e6f3ff"/>
+  <use href="#i-sync" x="396" y="474" fill="none" stroke="#0086FF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="442" y="483" class="name">Argo CD</text>
+  <text x="442" y="503" class="detail">One Application per site</text>
+  <rect x="760" y="110" width="600" height="210" rx="16" fill="#f5faff" stroke="#b3dbff" stroke-width="1.5"/>
+  <text x="790" y="140" class="group" fill="#000000">Site: barracks</text>
+  <text x="790" y="160" class="gdetail">A portable arm64 system with Kubernetes</text>
+  <rect x="790" y="190" width="540" height="72" rx="10" fill="#fff" stroke="#d9d9d9" stroke-width="1.2"/>
+  <rect x="808" y="206" width="40" height="40" rx="10" fill="#e6f3ff"/>
+  <use href="#i-box" x="816" y="214" fill="none" stroke="#0086FF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="862" y="223" class="name">NetBox</text>
+  <text x="862" y="243" class="detail">With its own Vault, secrets and monitoring, as in this lab</text>
+  <rect x="760" y="370" width="600" height="210" rx="16" fill="#f5faff" stroke="#b3dbff" stroke-width="1.5"/>
+  <text x="790" y="400" class="group" fill="#000000">Site: building</text>
+  <text x="790" y="420" class="gdetail">A portable arm64 system with Kubernetes</text>
+  <rect x="790" y="450" width="540" height="72" rx="10" fill="#fff" stroke="#d9d9d9" stroke-width="1.2"/>
+  <rect x="808" y="466" width="40" height="40" rx="10" fill="#e6f3ff"/>
+  <use href="#i-box" x="816" y="474" fill="none" stroke="#0086FF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="862" y="483" class="name">NetBox</text>
+  <text x="862" y="503" class="detail">With its own Vault, secrets and monitoring, as in this lab</text>
+  <path class="edge" d="M350 262V316" stroke="#0086FF" marker-end="url(#m-cncf)"/>
+  <text x="338" y="294" class="lbl" fill="#0086FF" stroke="#ffffff" text-anchor="end">Asks for a site</text>
+  <path class="edge" d="M500 392V446" stroke="#0086FF" marker-end="url(#m-cncf)"/>
+  <text x="488" y="424" class="lbl" fill="#0086FF" stroke="#ffffff" text-anchor="end">Creates the Application</text>
+  <path class="edge" d="M370 486H314" stroke="#0086FF" marker-end="url(#m-cncf)"/>
+  <text x="340" y="476" class="lbl" fill="#0086FF" stroke="#ffffff" text-anchor="middle">Pulls</text>
+  <path class="edge" d="M630 466C720 466 690 226 786 226" stroke="#0086FF" marker-end="url(#m-cncf)"/>
+  <text x="706" y="351" class="lbl" fill="#0086FF" stroke="#ffffff" text-anchor="middle">Deploys</text>
+  <path class="edge" d="M630 486H786" stroke="#0086FF" marker-end="url(#m-cncf)"/>
+  <text x="708" y="491" class="lbl" fill="#0086FF" stroke="#ffffff" text-anchor="middle">Deploys</text>
+  </g>
+</svg>

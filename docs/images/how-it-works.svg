@@ -1,0 +1,158 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="940" viewBox="0 0 1400 940" role="img" aria-labelledby="title description">
+  <title id="title">How it works: NetBox on MicroShift</title>
+  <desc id="description">The NetBox fork publishes its custom image to GHCR; its tag is committed to this repository, which Argo CD pulls: main for dev, a release tag for prod. Ansible installs Argo CD and the root Application. The Vault operator initialises, unseals and configures Vault. Argo CD, an app of apps, syncs Vault, External Secrets, NetBox and monitoring. External Secrets reads and writes the secrets in Vault and creates the NetBox and Grafana Secrets. NetBox reaches PostgreSQL on port 5432 and Valkey on port 6379. Prometheus scrapes NetBox and Grafana queries Prometheus. A client reaches NetBox over HTTPS through its Route.</desc>
+  <defs>
+    <marker id="m-cncf" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0 0.5 L10 5 L0 9.5 Z" fill="#0086FF"/></marker>
+    <marker id="m-ink" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0 0.5 L10 5 L0 9.5 Z" fill="#000000"/></marker>
+    <marker id="m-pink" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0 0.5 L10 5 L0 9.5 Z" fill="#D62293"/></marker>
+    <g id="i-box"><path d="M3 7l9-4 9 4v10l-9 4-9-4z M3 7l9 4 9-4 M12 11v10"/></g>
+    <g id="i-registry"><path d="M4 4h16v7H4z M4 13h16v7H4z M7 7.5h2 M7 16.5h2"/></g>
+    <g id="i-git"><path d="M7 7v10 M7 13c0-5 10 0 10-6 M5 5a2 2 0 1 0 4 0a2 2 0 1 0-4 0 M5 19a2 2 0 1 0 4 0a2 2 0 1 0-4 0 M15 5a2 2 0 1 0 4 0a2 2 0 1 0-4 0"/></g>
+    <g id="i-terminal"><path d="M3 4h18v16H3z M7 8l4 4-4 4 M13 16h4"/></g>
+    <g id="i-sync"><path d="M5 10a7 7 0 0 1 12-4l3 3 M20 4v5h-5 M19 14a7 7 0 0 1-12 4l-3-3 M4 20v-5h5"/></g>
+    <g id="i-vault"><path d="M5 10h14v11H5z M8 10V7a4 4 0 0 1 8 0v3 M12 14v3"/></g>
+    <g id="i-key"><path d="M15 3a6 6 0 0 0-5 9L3 19v2h4v-3h3v-2l3-3a6 6 0 1 0 2-10z M16 7h.01"/></g>
+    <g id="i-network"><path d="M10 3h4v4h-4z M3 17h4v4H3z M10 17h4v4h-4z M17 17h4v4h-4z M12 7v10 M5 17v-5h14v5"/></g>
+    <g id="i-database"><path d="M4 6c0-2.7 16-2.7 16 0v12c0 2.7-16 2.7-16 0z M4 6c0 2.7 16 2.7 16 0 M4 12c0 2.7 16 2.7 16 0"/></g>
+    <g id="i-layers"><path d="M12 3l9 5-9 5-9-5z M3 13l9 5 9-5 M3 17l9 5 9-5"/></g>
+    <g id="i-metrics"><path d="M3 19h18 M4 14l5-6 4 4 7-7"/></g>
+    <g id="i-dashboard"><path d="M3 4h18v16H3z M3 8h18 M7 16v-3 M12 16v-5 M17 16v-2"/></g>
+    <g id="i-route"><path d="M3 12h13 M12 7l5 5-5 5 M20 4v16"/></g>
+    <g id="i-client"><path d="M3 5h18v11H3z M8 20h8 M12 16v4"/></g>
+    <g id="i-secret"><path d="M4 7h16v12H4z M4 7l8 6 8-6"/></g>
+    <style>
+      text { font-family: "Clarity City", "Noto Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; }
+      .group { font-size: 17px; }
+      .gdetail { font-size: 14.5px; fill: #666666; }
+      .name { font-size: 19px; fill: #000000; }
+      .detail { font-size: 14.5px; fill: #666666; }
+      .lbl { font-size: 15px; paint-order: stroke; stroke-width: 5px; stroke-linejoin: round; }
+      .edge { fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+      .dash { stroke-dasharray: 6 5; }
+    </style>
+  </defs>
+  <rect width="1400" height="940" rx="18" fill="#ffffff"/>
+  <g transform="translate(0 -80)">
+  <rect x="40" y="100" width="1320" height="152" rx="16" fill="#ffffff" stroke="#c4c4c4" stroke-width="1.5"/>
+  <text x="70" y="130" class="group" fill="#000000">Build and release</text>
+  <rect x="70" y="150" width="310" height="72" rx="10" fill="#fff" stroke="#d9d9d9" stroke-width="1.2"/>
+  <rect x="88" y="166.0" width="40" height="40" rx="10" fill="#e6f3ff"/>
+  <use href="#i-box" x="96" y="174.0" fill="none" stroke="#0086FF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="142" y="183.0" class="name">erre-ci/netbox</text>
+  <text x="142" y="203.0" class="detail">NetBox fork</text>
+  <rect x="545" y="150" width="310" height="72" rx="10" fill="#fff" stroke="#d9d9d9" stroke-width="1.2"/>
+  <rect x="563" y="166.0" width="40" height="40" rx="10" fill="#e6f3ff"/>
+  <use href="#i-registry" x="571" y="174.0" fill="none" stroke="#0086FF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="617" y="183.0" class="name">GHCR</text>
+  <text x="617" y="203.0" class="detail">Custom NetBox image</text>
+  <rect x="1020" y="150" width="310" height="72" rx="10" fill="#fff" stroke="#d9d9d9" stroke-width="1.2"/>
+  <rect x="1038" y="166.0" width="40" height="40" rx="10" fill="#e6f3ff"/>
+  <use href="#i-git" x="1046" y="174.0" fill="none" stroke="#0086FF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="1092" y="183.0" class="name">challenge</text>
+  <text x="1092" y="203.0" class="detail">This repository</text>
+  <path class="edge" d="M380 186H541" stroke="#0086FF" marker-end="url(#m-cncf)"/>
+  <text x="462.5" y="176" class="lbl" fill="#0086FF" stroke="#ffffff" text-anchor="middle">Publishes</text>
+  <path class="edge" d="M855 186H1016" stroke="#0086FF" marker-end="url(#m-cncf)"/>
+  <text x="937.5" y="176" class="lbl" fill="#0086FF" stroke="#ffffff" text-anchor="middle">Image tag, by PR</text>
+  <rect x="40" y="272" width="370" height="152" rx="16" fill="#ffffff" stroke="#c4c4c4" stroke-width="1.5"/>
+  <text x="70" y="302" class="group" fill="#000000">Bootstrap</text>
+  <rect x="70" y="322" width="310" height="72" rx="10" fill="#fff" stroke="#d9d9d9" stroke-width="1.2"/>
+  <rect x="88" y="338.0" width="40" height="40" rx="10" fill="#e6f3ff"/>
+  <use href="#i-terminal" x="96" y="346.0" fill="none" stroke="#0086FF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="142" y="355.0" class="name">Ansible + Helm</text>
+  <text x="142" y="375.0" class="detail">Run with make</text>
+  <g transform="translate(0 97)">
+  <rect x="20" y="347" width="1360" height="556" rx="16" fill="#f5faff" stroke="#b3dbff" stroke-width="1.5"/>
+  <text x="50" y="377" class="group" fill="#000000">MicroShift</text>
+  <g transform="translate(0 27)">
+  <rect x="1020" y="376" width="310" height="72" rx="10" fill="#fff" stroke="#d9d9d9" stroke-width="1.2"/>
+  <rect x="1038" y="392.0" width="40" height="40" rx="10" fill="#e6f3ff"/>
+  <use href="#i-sync" x="1046" y="400.0" fill="none" stroke="#0086FF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="1092" y="409.0" class="name">Argo CD</text>
+  <text x="1092" y="429.0" class="detail">App of apps</text>
+  <rect x="40" y="510" width="370" height="322" rx="16" fill="#ffffff" stroke="#b3dbff" stroke-width="1.5"/>
+  <text x="70" y="540" class="group" fill="#000000">Secrets</text>
+  <rect x="470" y="510" width="460" height="322" rx="16" fill="#ffffff" stroke="#b3dbff" stroke-width="1.5"/>
+  <text x="500" y="540" class="group" fill="#000000">NetBox</text>
+  <rect x="990" y="510" width="370" height="322" rx="16" fill="#ffffff" stroke="#b3dbff" stroke-width="1.5"/>
+  <text x="1020" y="540" class="group" fill="#000000">Observability</text>
+  <path class="edge" d="M1175 448V506" stroke="#0086FF" marker-end="url(#m-cncf)"/>
+  <path class="edge" d="M225 474H1175" stroke="#0086FF"/>
+  <path class="edge" d="M225 474V506" stroke="#0086FF" marker-end="url(#m-cncf)"/>
+  <path class="edge" d="M805 474V506" stroke="#0086FF" marker-end="url(#m-cncf)"/>
+  <text x="332.5" y="464" class="lbl" fill="#0086FF" stroke="#f5faff" text-anchor="middle">Syncs the workloads</text>
+  <g transform="translate(0 -15)">
+  <rect x="70" y="575" width="310" height="72" rx="10" fill="#fff" stroke="#d9d9d9" stroke-width="1.2"/>
+  <rect x="88" y="591.0" width="40" height="40" rx="10" fill="#e6f3ff"/>
+  <use href="#i-vault" x="96" y="599.0" fill="none" stroke="#0086FF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="142" y="608.0" class="name">Vault</text>
+  <text x="142" y="628.0" class="detail">Secret store</text>
+  <rect x="70" y="745" width="310" height="72" rx="10" fill="#fff" stroke="#d9d9d9" stroke-width="1.2"/>
+  <rect x="88" y="761.0" width="40" height="40" rx="10" fill="#e6f3ff"/>
+  <use href="#i-key" x="96" y="769.0" fill="none" stroke="#0086FF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="142" y="778.0" class="name">External Secrets</text>
+  <text x="142" y="798.0" class="detail">Copies secrets from Vault</text>
+  <path class="edge" d="M225 745V651" stroke="#000000" marker-end="url(#m-ink)"/>
+  <text x="237" y="703" class="lbl" fill="#000000" stroke="#ffffff" text-anchor="start">Reads, writes</text>
+  <rect x="500" y="575" width="400" height="72" rx="10" fill="#fff" stroke="#d9d9d9" stroke-width="1.2"/>
+  <rect x="518" y="591.0" width="40" height="40" rx="10" fill="#e6f3ff"/>
+  <use href="#i-network" x="526" y="599.0" fill="none" stroke="#0086FF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="572" y="608.0" class="name">NetBox web + worker</text>
+  <text x="572" y="628.0" class="detail">Django app and RQ worker</text>
+  <rect x="500" y="745" width="190" height="72" rx="10" fill="#fff" stroke="#d9d9d9" stroke-width="1.2"/>
+  <rect x="518" y="761.0" width="40" height="40" rx="10" fill="#e6f3ff"/>
+  <use href="#i-database" x="526" y="769.0" fill="none" stroke="#0086FF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="572" y="778.0" class="name">PostgreSQL</text>
+  <text x="572" y="798.0" class="detail">Database</text>
+  <rect x="710" y="745" width="190" height="72" rx="10" fill="#fff" stroke="#d9d9d9" stroke-width="1.2"/>
+  <rect x="728" y="761.0" width="40" height="40" rx="10" fill="#e6f3ff"/>
+  <use href="#i-layers" x="736" y="769.0" fill="none" stroke="#0086FF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="782" y="778.0" class="name">Valkey</text>
+  <text x="782" y="798.0" class="detail">Cache, queue</text>
+  <path class="edge" d="M700 647V690" stroke="#000000"/>
+  <path class="edge" d="M595 690H805" stroke="#000000"/>
+  <path class="edge" d="M595 690V741" stroke="#000000" marker-end="url(#m-ink)"/>
+  <text x="583" y="722" class="lbl" fill="#000000" stroke="#ffffff" text-anchor="end">5432</text>
+  <path class="edge" d="M805 690V741" stroke="#000000" marker-end="url(#m-ink)"/>
+  <text x="817" y="722" class="lbl" fill="#000000" stroke="#ffffff" text-anchor="start">6379</text>
+  <rect x="1020" y="575" width="310" height="72" rx="10" fill="#fff" stroke="#d9d9d9" stroke-width="1.2"/>
+  <rect x="1038" y="591.0" width="40" height="40" rx="10" fill="#e6f3ff"/>
+  <use href="#i-metrics" x="1046" y="599.0" fill="none" stroke="#0086FF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="1092" y="608.0" class="name">Prometheus</text>
+  <text x="1092" y="628.0" class="detail">Metrics</text>
+  <rect x="1020" y="745" width="310" height="72" rx="10" fill="#fff" stroke="#d9d9d9" stroke-width="1.2"/>
+  <rect x="1038" y="761.0" width="40" height="40" rx="10" fill="#e6f3ff"/>
+  <use href="#i-dashboard" x="1046" y="769.0" fill="none" stroke="#0086FF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="1092" y="778.0" class="name">Grafana</text>
+  <text x="1092" y="798.0" class="detail">Dashboards</text>
+  <path class="edge" d="M1020 611H904" stroke="#000000" marker-end="url(#m-ink)"/>
+  <text x="960" y="601" class="lbl" fill="#000000" stroke="#f5faff" text-anchor="middle">Scrapes</text>
+  <path class="edge" d="M1175 745V651" stroke="#000000" marker-end="url(#m-ink)"/>
+  <text x="1187" y="703" class="lbl" fill="#000000" stroke="#ffffff" text-anchor="start">Queries</text>
+  <path class="edge dash" d="M380 781H440V611H496" stroke="#D62293" marker-end="url(#m-pink)"/>
+  <text x="440" y="701" class="lbl" fill="#D62293" stroke="#f5faff" text-anchor="middle">Secret</text>
+  <path class="edge dash" d="M225 817V869H1175V821" stroke="#D62293" marker-end="url(#m-pink)"/>
+  <text x="700" y="873" class="lbl" fill="#D62293" stroke="#f5faff" text-anchor="middle">Grafana admin secret</text>
+  </g>
+  </g>
+  </g>
+  <path class="edge" d="M1205 500V226" stroke="#0086FF" marker-end="url(#m-cncf)"/>
+  <text x="1217" y="296" class="lbl" fill="#0086FF" stroke="#ffffff" text-anchor="start"><tspan x="1217">Pulls main,</tspan><tspan x="1217" dy="19">a tag for prod</tspan></text>
+  <path class="edge" d="M380 358H1145V496" stroke="#0086FF" marker-end="url(#m-cncf)"/>
+  <text x="1000" y="329" class="lbl" fill="#0086FF" stroke="#ffffff" text-anchor="middle"><tspan x="1000">Installs Argo CD</tspan><tspan x="1000" dy="19">and the root Application</tspan></text>
+  <rect x="545" y="272" width="310" height="72" rx="10" fill="#fff" stroke="#d9d9d9" stroke-width="1.2"/>
+  <rect x="563" y="288" width="40" height="40" rx="10" fill="#e6f3ff"/>
+  <use href="#i-client" x="571" y="296" fill="none" stroke="#0086FF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="617" y="305" class="name">Client</text>
+  <text x="617" y="325" class="detail">Browser or API consumer</text>
+  <rect x="545" y="500" width="310" height="72" rx="10" fill="#fff" stroke="#d9d9d9" stroke-width="1.2"/>
+  <rect x="563" y="516" width="40" height="40" rx="10" fill="#e6f3ff"/>
+  <use href="#i-route" x="571" y="524" fill="none" stroke="#0086FF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="617" y="533" class="name">Route</text>
+  <text x="617" y="553" class="detail">Edge TLS, one per environment</text>
+  <path class="edge" d="M700 344V496" stroke="#000000" marker-end="url(#m-ink)"/>
+  <text x="688" y="415" class="lbl" fill="#000000" stroke="#ffffff" text-anchor="end">HTTPS</text>
+  <path class="edge" d="M700 572V680" stroke="#000000" marker-end="url(#m-ink)"/>
+  <text x="688" y="618" class="lbl" fill="#000000" stroke="#f5faff" text-anchor="end">HTTP 8080</text>
+  </g>
+</svg>

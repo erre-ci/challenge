@@ -1,0 +1,11 @@
+extends: relaxed
+rules:
+  comments: {min-spaces-from-content: 1}
+  octal-values: {forbid-implicit-octal: true, forbid-explicit-octal: true}
+  key-duplicates: {forbid-duplicated-merge-keys: true}
+  line-length: {max: 160}
+ignore: |
+  .venv/
+  site/
+  /netbox/
+  charts/*/templates/

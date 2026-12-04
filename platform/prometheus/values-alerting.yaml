@@ -1,0 +1,55 @@
+# Alerting for NetBox, ready and not loaded: the lab has none. To turn it on,
+# follow "Turn alerting on or off" in docs/RUNBOOK.md. Tested once on dev, from
+# a temporary branch.
+alertmanager:
+  enabled: true
+  fullnameOverride: alertmanager
+  persistence:
+    enabled: false
+  # A change of the configuration restarts the pod: no reload sidecar.
+  configmapReload:
+    enabled: false
+  # The schema of the chart wants numbers here: a UID of the range of the
+  # monitoring namespace (its openshift.io/sa.scc.uid-range annotation).
+  podSecurityContext:
+    runAsUser: 1000150000
+    runAsGroup: 1000150000
+    fsGroup: 1000150000
+  securityContext:
+    runAsUser: null
+    runAsGroup: null
+  resources: {requests: {cpu: 10m, memory: 32Mi}, limits: {cpu: 100m, memory: 64Mi}}
+  # The Slack webhook URL, key "url", in a Secret made by hand (docs/RUNBOOK.md).
+  # Taking it from Vault, as Grafana does, is not built.
+  extraSecretMounts:
+    - name: slack
+      secretName: alertmanager-slack
+      mountPath: /etc/alertmanager/secrets
+      readOnly: true
+  config:
+    route:
+      receiver: on-call
+    receivers:
+      - name: on-call
+        slack_configs:
+          - channel: "#netbox-alerts"
+            api_url_file: /etc/alertmanager/secrets/url
+serverFiles:
+  alerting_rules.yml:
+    groups:
+      - name: netbox
+        rules:
+          # absent: a web pod that does not exist has no "up" series.
+          - alert: NetBoxDown
+            expr: up{namespace=~"netbox-.*"} == 0 or absent(up{namespace=~"netbox-.*"})
+            for: 2m
+            labels: {severity: critical}
+            annotations:
+              summary: No NetBox web pod answers the scrape
+          # The readiness probe does not see the database: the API error rate does.
+          - alert: NetBoxApiErrors
+            expr: sum by (namespace) (rate(django_http_responses_total_by_status_total{namespace=~"netbox-.*", status=~"5.."}[5m])) > 0
+            for: 2m
+            labels: {severity: warning}
+            annotations:
+              summary: NetBox answers 5xx in {{ $labels.namespace }}

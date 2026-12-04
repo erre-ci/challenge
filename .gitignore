@@ -1,0 +1,22 @@
+.DS_Store
+.venv/
+__pycache__/
+
+.env
+.env.*
+*.key
+*.pem
+*.p12
+*.pfx
+*.kubeconfig
+kubeconfig
+.kube/
+# Database dumps of the runbook: they hold password hashes
+*.dump
+
+output/
+site/
+
+# Chart dependencies: Argo CD downloads them from Chart.lock
+charts/*/charts/
+

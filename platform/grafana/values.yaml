@@ -1,0 +1,35 @@
+fullnameOverride: grafana
+admin:
+  existingSecret: grafana-admin
+# OpenShift restricted-v2 assigns UID and fsGroup itself.
+securityContext:
+  runAsUser: null
+  runAsGroup: null
+  fsGroup: null
+testFramework:
+  enabled: false
+# The sidecar reads the dashboards of this namespace: a Role is enough. The ClusterRole of the chart reads every Secret.
+rbac:
+  namespaced: true
+datasources:
+  datasources.yaml:
+    apiVersion: 1
+    datasources:
+      - name: Prometheus
+        uid: prometheus
+        type: prometheus
+        url: http://prometheus-server.monitoring.svc
+        access: proxy
+        isDefault: true
+sidecar:
+  resources: {requests: {cpu: 10m, memory: 96Mi}, limits: {cpu: 250m, memory: 256Mi}}
+  dashboards:
+    enabled: true
+    labelValue: "1"
+resources:
+  requests:
+    cpu: 50m
+    memory: 128Mi
+  limits:
+    cpu: 300m
+    memory: 384Mi
