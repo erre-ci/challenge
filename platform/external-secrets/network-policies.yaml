@@ -1,0 +1,4 @@
+egress:
+  - to: [{namespaceSelector: {matchLabels: {kubernetes.io/metadata.name: vault}},
+          podSelector: {matchLabels: {lab/role: vault-server}}}]
+    ports: [{protocol: TCP, port: 8200}]

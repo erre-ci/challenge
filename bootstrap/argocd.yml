@@ -1,0 +1,27 @@
+---
+- name: Install Argo CD and the root Application
+  hosts: local
+  gather_facts: false
+  tasks:
+    - name: Install or upgrade Argo CD with the values from Git
+      kubernetes.core.helm:
+        context: "{{ kube_context }}"
+        release_name: "{{ argocd_chart.helm.releaseName }}"
+        chart_ref: "{{ argocd_chart.chart }}"
+        chart_repo_url: "{{ argocd_chart.repoURL }}"
+        chart_version: "{{ argocd_chart.targetRevision }}"
+        release_namespace: "{{ argocd_application.spec.destination.namespace }}"
+        create_namespace: true
+        values_files:
+          - "{{ gitops_repo_root }}/platform/argocd/values.yaml"
+        # Argo CD owns these fields after its first sync: a recovery takes them back.
+        force_conflicts: true
+        wait: true
+        timeout: 5m
+
+    - name: Apply the AppProject of the root Application, then the root Application
+      kubernetes.core.k8s:
+        context: "{{ kube_context }}"
+        state: present
+        src: "{{ gitops_repo_root }}/argocd/{{ item }}"
+      loop: [projects/argocd.yaml, root.yaml]

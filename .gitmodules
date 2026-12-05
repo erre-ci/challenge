@@ -1,0 +1,4 @@
+[submodule "netbox"]
+	path = netbox
+	url = https://github.com/erre-ci/netbox.git
+	shallow = true

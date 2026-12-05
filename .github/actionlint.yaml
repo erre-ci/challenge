@@ -1,0 +1,5 @@
+---
+# GitHub's own runners only, and no repository variable: a workflow that uses either fails the lint.
+self-hosted-runner:
+  labels: []
+config-variables: []

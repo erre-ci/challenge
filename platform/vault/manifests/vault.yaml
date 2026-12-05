@@ -1,0 +1,110 @@
+apiVersion: vault.banzaicloud.com/v1alpha1
+kind: Vault
+metadata:
+  name: vault
+  annotations:
+    # CRD from operator's chart in same sync.
+    argocd.argoproj.io/sync-options: SkipDryRunOnMissingResource=true
+spec:
+  size: 1
+  image: docker.io/hashicorp/vault:2.2.2
+  bankVaultsImage: ghcr.io/bank-vaults/bank-vaults:v1.33.2
+  serviceAccount: vault
+  serviceType: ClusterIP
+  # OpenShift restricted-v2 SCC sets user, drops capabilities (no mlock/chown/setcap).
+  platformManagedSecurityContext: true
+  skipEntrypointSetup: true
+  statsdDisabled: true
+  serviceRegistrationEnabled: false
+  # Selected by external-secrets network policy.
+  vaultLabels: {lab/role: vault-server}
+  # Prometheus scrape off; vault namespace allows only External Secrets.
+  vaultAnnotations: {prometheus.io/scrape: "false"}
+  vaultConfigurerAnnotations: {prometheus.io/scrape: "false"}
+  vaultEnvsConfig:
+    - {name: VAULT_ADDR, value: "https://127.0.0.1:8200"}
+    - {name: VAULT_CACERT, value: /vault/tls/ca.crt}
+  # Operator CA signs Vault cert; copies ca.crt as vault-tls to reading namespaces.
+  caNamespaces: [netbox-dev, netbox-prod, monitoring]
+  resources:
+    vault: {requests: {cpu: 50m, memory: 128Mi}, limits: {cpu: 500m, memory: 256Mi}}
+    bankVaults: {requests: {cpu: 10m, memory: 32Mi}, limits: {cpu: 250m, memory: 64Mi}}
+  volumeClaimTemplates:
+    - metadata:
+        name: vault-raft
+      spec:
+        accessModes: [ReadWriteOnce]
+        resources: {requests: {storage: 1Gi}}
+  volumeMounts:
+    - name: vault-raft
+      mountPath: /vault/file
+  unsealConfig:
+    options:
+      preFlightChecks: true
+      # The configurer needs it: Vault 2 serves generate-root only with a token.
+      storeRootToken: true
+      secretShares: 1
+      secretThreshold: 1
+    kubernetes:
+      secretNamespace: vault
+  config:
+    ui: false
+    disable_mlock: true
+    storage:
+      raft: {path: /vault/file}
+    listener:
+      tcp:
+        address: "[::]:8200"
+        tls_cert_file: /vault/tls/server.crt
+        tls_key_file: /vault/tls/server.key
+    api_addr: https://vault.vault:8200
+    cluster_addr: "https://${.Env.POD_NAME}:8201"
+  externalConfig:
+    secrets:
+      - path: secret
+        type: kv
+        options: {version: 2}
+    audit:
+      - type: file
+        path: stdout
+        options: {file_path: stdout}
+    policies:
+      - name: platform-admin
+        rules: |
+          path "secret/data/*"     { capabilities = ["create", "read", "update", "patch"] }
+          path "secret/metadata/*" { capabilities = ["read"] }
+      - name: netbox-dev
+        rules: |
+          path "secret/data/netbox/dev"     { capabilities = ["create", "read", "update"] }
+          path "secret/metadata/netbox/dev" { capabilities = ["create", "read", "update"] }
+      - name: netbox-prod
+        rules: |
+          path "secret/data/netbox/prod"     { capabilities = ["create", "read", "update"] }
+          path "secret/metadata/netbox/prod" { capabilities = ["create", "read", "update"] }
+      - name: monitoring-grafana
+        rules: |
+          path "secret/data/monitoring/grafana"     { capabilities = ["create", "read", "update"] }
+          path "secret/metadata/monitoring/grafana" { capabilities = ["create", "read", "update"] }
+    auth:
+      - type: kubernetes
+        roles:
+          - name: platform-admin
+            bound_service_account_names: [vault]
+            bound_service_account_namespaces: [vault]
+            policies: [platform-admin]
+            ttl: 15m
+          - name: netbox-dev
+            bound_service_account_names: [vault-secrets]
+            bound_service_account_namespaces: [netbox-dev]
+            policies: [netbox-dev]
+            ttl: 1h
+          - name: netbox-prod
+            bound_service_account_names: [vault-secrets]
+            bound_service_account_namespaces: [netbox-prod]
+            policies: [netbox-prod]
+            ttl: 1h
+          - name: monitoring-grafana
+            bound_service_account_names: [vault-secrets]
+            bound_service_account_namespaces: [monitoring]
+            policies: [monitoring-grafana]
+            ttl: 1h

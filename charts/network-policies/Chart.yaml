@@ -1,0 +1,4 @@
+apiVersion: v2
+name: network-policies
+description: "Default-deny NetworkPolicy per namespace: own pods, DNS, API, plus listed ingress/egress."
+version: 1.0.0

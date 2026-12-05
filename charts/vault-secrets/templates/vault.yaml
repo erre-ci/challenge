@@ -1,0 +1,101 @@
+{{- if not .Values.keys }}{{ fail "Set keys: the list of properties to generate" }}{{ end }}
+{{- $role := .Values.role | default .Release.Name }}
+{{- $path := .Values.path | default (.Release.Name | replace "-" "/") }}
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: vault-secrets
+  annotations:
+    argocd.argoproj.io/sync-wave: "-2"
+automountServiceAccountToken: false
+---
+apiVersion: external-secrets.io/v1
+kind: SecretStore
+metadata:
+  name: vault
+  annotations:
+    argocd.argoproj.io/sync-wave: "-2"
+spec:
+  provider:
+    vault:
+      # The name in the certificate the operator issues.
+      server: https://vault.vault:8200
+      path: secret
+      version: v2
+      caProvider:
+        type: Secret
+        name: vault-tls
+        key: ca.crt
+      auth:
+        kubernetes:
+          mountPath: kubernetes
+          role: {{ $role }}
+          serviceAccountRef:
+            name: vault-secrets
+---
+apiVersion: generators.external-secrets.io/v1alpha1
+kind: Password
+metadata:
+  name: vault
+  annotations:
+    argocd.argoproj.io/sync-wave: "-2"
+spec:
+  length: {{ .Values.length }}
+  symbols: 0
+  noUpper: false
+  allowRepeat: true
+  secretKeys: {{ .Values.keys | toJson }}
+---
+# One PushSecret per path: two would overwrite each other's properties.
+apiVersion: external-secrets.io/v1alpha1
+kind: PushSecret
+metadata:
+  name: vault
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+spec:
+  # Generated once: a property that exists is never overwritten.
+  updatePolicy: IfNotExists
+  deletionPolicy: None
+  refreshInterval: 1h
+  secretStoreRefs:
+    - name: vault
+      kind: SecretStore
+  selector:
+    generatorRef:
+      apiVersion: generators.external-secrets.io/v1alpha1
+      kind: Password
+      name: vault
+  {{- with .Values.pushTemplate }}
+  template: {{- toYaml . | nindent 4 }}
+  {{- end }}
+  data:
+    {{- range .Values.keys }}
+    - match:
+        secretKey: {{ . }}
+        remoteRef:
+          remoteKey: {{ $path }}
+          property: {{ . }}
+    {{- end }}
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: {{ .Values.externalSecretName | default (printf "%s-vault" .Release.Name) }}
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    name: vault
+    kind: SecretStore
+  target:
+    name: {{ required "target.name is the Secret to create" .Values.target.name }}
+    creationPolicy: Owner
+    deletionPolicy: Retain
+    template: {{- toYaml .Values.target.template | nindent 6 }}
+  data:
+    {{- range .Values.keys }}
+    - secretKey: {{ . }}
+      remoteRef:
+        key: {{ $path }}
+        property: {{ . }}
+    {{- end }}

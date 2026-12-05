@@ -1,0 +1,32 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: argocd
+  namespace: argocd
+spec:
+  project: argocd
+  sources:
+    - repoURL: https://argoproj.github.io/argo-helm
+      chart: argo-cd
+      targetRevision: 10.20.0
+      helm:
+        releaseName: argocd
+        valueFiles:
+          - $values/platform/argocd/values.yaml
+    - repoURL: https://github.com/erre-ci/challenge.git
+      targetRevision: main
+      path: charts/network-policies
+      helm:
+        valueFiles:
+          - ../../platform/argocd/network-policies.yaml
+    - repoURL: https://github.com/erre-ci/challenge.git
+      targetRevision: main
+      ref: values
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: argocd
+  syncPolicy:
+    # Sync controller and namespace network policy changes explicitly.
+    # The CRDs are too large for client-side apply
+    syncOptions: [ServerSideApply=true]
+    retry: {limit: 10, backoff: {duration: 30s, factor: 2, maxDuration: 5m}}

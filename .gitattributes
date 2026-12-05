@@ -1,0 +1,3 @@
+# The language bar of GitHub counts the YAML manifests too.
+*.yaml linguist-detectable
+*.yml linguist-detectable

@@ -1,0 +1,14 @@
+# Vault role and KV path. Empty: the release name, netbox-dev -> role netbox-dev, path netbox/dev.
+# Role, path and policy are in platform/vault/manifests/vault.yaml.
+role: ""
+path: ""
+# Properties generated in Vault, each a random string of this length.
+keys: []
+length: 64
+# Optional template over the generated values, before they are written to Vault.
+pushTemplate: {}
+# The ExternalSecret (empty name: <release>-vault) and the Secret it creates.
+externalSecretName: ""
+target:
+  name: ""
+  template: {}

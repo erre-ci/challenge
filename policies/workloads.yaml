@@ -1,0 +1,57 @@
+apiVersion: policies.kyverno.io/v1
+kind: ValidatingPolicy
+metadata:
+  name: workloads
+spec:
+  validationActions: [Deny]
+  matchConstraints:
+    resourceRules:
+      - apiGroups: ["", apps, batch]
+        apiVersions: ["*"]
+        operations: [CREATE, UPDATE]
+        resources: [pods, deployments, statefulsets, daemonsets, jobs, cronjobs]
+  variables:
+    - name: pod
+      expression: >-
+        object.kind == 'Pod' ? object.spec :
+        object.kind == 'CronJob' ? object.spec.jobTemplate.spec.template.spec :
+        object.spec.template.spec
+    - name: containers
+      expression: >-
+        variables.pod.containers +
+        (has(variables.pod.initContainers) ? variables.pod.initContainers : [])
+    - name: images
+      expression: variables.containers.map(c, c.image)
+    - name: unsized
+      expression: >-
+        variables.containers.filter(c, !has(c.resources) ||
+          !has(c.resources.requests) || !('cpu' in c.resources.requests) || !('memory' in c.resources.requests) ||
+          !has(c.resources.limits) || !('cpu' in c.resources.limits) || !('memory' in c.resources.limits)).map(c, c.name)
+    - name: securityContexts
+      expression: >-
+        variables.containers.filter(c, has(c.securityContext)).map(c, c.securityContext) +
+        (has(variables.pod.securityContext) ? [variables.pod.securityContext] : [])
+  validations:
+    - expression: >-
+        !(has(variables.pod.hostNetwork) && variables.pod.hostNetwork) &&
+        !(has(variables.pod.hostPID) && variables.pod.hostPID) &&
+        !(has(variables.pod.hostIPC) && variables.pod.hostIPC) &&
+        !(has(variables.pod.volumes) && variables.pod.volumes.exists(v, has(v.hostPath)))
+      message: No pod may use the node's network, processes or files.
+    - expression: >-
+        variables.securityContexts.all(s,
+          !(has(s.capabilities) && has(s.capabilities.add) && size(s.capabilities.add) > 0) &&
+          !(has(s.runAsUser) && s.runAsUser == 0) &&
+          !(has(s.runAsNonRoot) && s.runAsNonRoot == false) &&
+          !(has(s.privileged) && s.privileged == true) &&
+          !(has(s.allowPrivilegeEscalation) && s.allowPrivilegeEscalation == true))
+      message: No container may ask for root, a privileged mode, privilege escalation or added capabilities.
+    - expression: >-
+        variables.images.all(ref, isImage(ref) && image(ref).tag() != '')
+      message: Every container image must be a valid reference with an explicit tag.
+    - expression: >-
+        variables.images.all(ref, image(ref).containsDigest() || !(image(ref).tag() in ['latest', 'stable', 'main']))
+      message: Image tags latest, stable and main require a SHA-256 digest.
+    - expression: size(variables.unsized) == 0
+      messageExpression: >-
+        'Every container needs CPU and memory requests and limits: ' + variables.unsized.join(', ')

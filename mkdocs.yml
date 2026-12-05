@@ -1,0 +1,65 @@
+site_name: NetBox on MicroShift
+site_description: A platform engineering lab that runs NetBox with GitOps on a local MicroShift cluster.
+repo_url: https://github.com/erre-ci/challenge
+repo_name: erre-ci/challenge
+edit_uri: ""
+strict: true
+
+validation:
+  omitted_files: warn
+  absolute_links: warn
+  unrecognized_links: warn
+  anchors: warn
+
+# The README and CONTRIBUTING.md are outside docs/: the hook adds them as index.md and CONTRIBUTING.md.
+hooks:
+  - mkdocs_hooks.py
+watch:
+  - README.md
+  - CONTRIBUTING.md
+
+nav:
+  - Home: index.md
+  - Test the lab (demo): DEMO.md
+  - Operate the lab (runbook): RUNBOOK.md
+  - Understand the design (architecture): ARCHITECTURE.md
+  - Evaluate Krateo: KRATEO.md
+  - AI usage: AI-USAGE.md
+  - Contribute: CONTRIBUTING.md
+
+theme:
+  name: material
+  # No request to Google Fonts: the system fonts are used.
+  font: false
+  icon:
+    repo: fontawesome/brands/github
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: indigo
+      toggle:
+        icon: material/weather-night
+        name: Switch to dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: indigo
+      toggle:
+        icon: material/weather-sunny
+        name: Switch to light mode
+  features:
+    - content.code.copy
+    - navigation.top
+    - search.highlight
+    - toc.follow
+
+markdown_extensions:
+  # The GitHub boxes, "> [!NOTE]", as in the README.
+  - github-callouts
+  - admonition
+  # Code blocks inside numbered steps, with highlighting.
+  - pymdownx.superfences
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.inlinehilite
+  - toc:
+      permalink: true

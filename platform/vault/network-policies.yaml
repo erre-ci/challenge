@@ -1,0 +1,4 @@
+ingress:
+  - from: [{namespaceSelector: {matchLabels: {kubernetes.io/metadata.name: external-secrets}},
+            podSelector: {matchLabels: {lab/role: vault-client}}}]
+    ports: [{protocol: TCP, port: 8200}]

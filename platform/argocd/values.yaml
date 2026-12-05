@@ -1,0 +1,42 @@
+configs:
+  cm:
+    admin.enabled: false
+  # The netbox submodule is the fork's source, for the image build: Argo CD deploys nothing from it.
+  params:
+    reposerver.enable.git.submodule: false
+
+dex:
+  enabled: false
+# applicationSet.enabled doesn't exist; replicas=0 turns controller off.
+applicationSet:
+  replicas: 0
+  resources: {requests: {cpu: 10m, memory: 64Mi}, limits: {cpu: 100m, memory: 128Mi}}
+notifications:
+  enabled: false
+
+global:
+  # network-policies.yaml here: chart's policy would open what ours closes.
+  networkPolicy:
+    create: false
+
+# CPU limits well above the requests: a sync or a render is a burst, and a tight limit only slows it.
+controller:
+  resources: {requests: {cpu: 100m, memory: 384Mi}, limits: {cpu: "1", memory: 768Mi}}
+repoServer:
+  resources: {requests: {cpu: 50m, memory: 128Mi}, limits: {cpu: "1", memory: 512Mi}}
+# No interface and no API: nobody can log in (no admin, no SSO, no Route), and oc reads the Applications.
+server:
+  replicas: 0
+  resources: {requests: {cpu: 20m, memory: 64Mi}, limits: {cpu: 500m, memory: 256Mi}}
+redisSecretInit:
+  resources: {requests: {cpu: 10m, memory: 32Mi}, limits: {cpu: 250m, memory: 64Mi}}
+
+# OpenShift restricted-v2 assigns UID and fsGroup itself.
+redis:
+  resources: {requests: {cpu: 10m, memory: 32Mi}, limits: {cpu: 250m, memory: 128Mi}}
+  securityContext:
+    runAsUser: null
+    fsGroup: null
+  containerSecurityContext:
+    runAsUser: null
+    runAsNonRoot: null

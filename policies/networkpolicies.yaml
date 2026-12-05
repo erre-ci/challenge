@@ -1,0 +1,40 @@
+apiVersion: policies.kyverno.io/v1
+kind: ValidatingPolicy
+metadata:
+  name: networkpolicies
+spec:
+  validationActions: [Deny]
+  matchConstraints:
+    resourceRules:
+      - apiGroups: [networking.k8s.io]
+        apiVersions: ["*"]
+        operations: [CREATE, UPDATE]
+        resources: [networkpolicies]
+  variables:
+    - name: ingress
+      expression: "has(object.spec.ingress) ? object.spec.ingress : []"
+    - name: egress
+      expression: "has(object.spec.egress) ? object.spec.egress : []"
+    # An empty selector, or one with empty matchLabels and matchExpressions,
+    # selects every pod of the namespace
+    - name: wholeNamespace
+      expression: >-
+        !(has(object.spec.podSelector.matchLabels) && size(object.spec.podSelector.matchLabels) > 0) &&
+        !(has(object.spec.podSelector.matchExpressions) && size(object.spec.podSelector.matchExpressions) > 0)
+    - name: peers
+      expression: >-
+        variables.ingress.filter(r, has(r.from)).map(r, r.from) +
+        variables.egress.filter(r, has(r.to)).map(r, r.to)
+  validations:
+    - expression: >-
+        variables.ingress.all(r, has(r.from) || has(r.ports)) &&
+        variables.egress.all(r, has(r.to) || has(r.ports))
+      message: A rule needs peers or ports; a rule with neither allows everything.
+    - expression: >-
+        variables.peers.all(list, list.all(p,
+          !has(p.ipBlock) || !(p.ipBlock.cidr in ['0.0.0.0/0', '::/0'])))
+      message: An ipBlock must not cover every address.
+    - expression: >-
+        !variables.wholeNamespace ||
+        (has(object.spec.policyTypes) && 'Ingress' in object.spec.policyTypes && 'Egress' in object.spec.policyTypes)
+      message: A policy for every pod of the namespace must deny both Ingress and Egress.

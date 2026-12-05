@@ -1,0 +1,150 @@
+# Bitnami subcharts drop their fixed user IDs: OpenShift restricted-v2 assigns them.
+global:
+  compatibility:
+    openshift:
+      adaptSecurityContext: force
+
+netbox:
+  image:
+    repository: erre-ci/netbox
+    tag: "v4.7.6-lab.1"
+  worker:
+    # Recreate: never two worker versions at once
+    updateStrategy:
+      type: Recreate
+    resources:
+      requests: {cpu: 100m, memory: 256Mi}
+      limits: {cpu: 500m, memory: 512Mi}
+  updateStrategy:
+    rollingUpdate: {maxSurge: 1, maxUnavailable: 0}
+
+  existingSecret: netbox-secrets
+  superuser:
+    existingSecret: netbox-secrets
+  # One Granian process per pod; Prometheus counters are per process.
+  granian:
+    workers: 1
+
+  extraEnvs:
+    # The image needs the key to create the superuser's v2 API token; the chart passes only the token.
+    - name: SUPERUSER_API_KEY
+      valueFrom:
+        secretKeyRef:
+          name: netbox-secrets
+          key: api_key
+    # The image starts Granian as netbox-docker does: the JSON log settings come from here.
+    - name: GRANIAN_LOG_CONFIG
+      value: /opt/netbox/docker/granian-log.json
+    - name: GRANIAN_LOG_ACCESS_FMT
+      value: "%(addr)s %(method)s %(path)s %(protocol)s %(status)d %(dt_ms).3f"
+  # The chart's default is false, which lets anyone read NetBox without logging in.
+  loginRequired: true
+
+  # No census report and no plugin catalogue: the network policy blocks the egress they need.
+  extraConfig:
+    - values:
+        CENSUS_REPORTING_ENABLED: false
+        ISOLATED_DEPLOYMENT: true
+
+  logging:
+    version: 1
+    disable_existing_loggers: false
+    formatters:
+      json:
+        "()": pythonjsonlogger.json.JsonFormatter
+        fmt: "%(asctime)s %(levelname)s %(name)s %(message)s"
+        datefmt: "%Y-%m-%dT%H:%M:%S%z"
+        rename_fields: {asctime: time, levelname: level, name: logger, exc_info: exception}
+    handlers:
+      console:
+        class: logging.StreamHandler
+        formatter: json
+    root:
+      handlers: [console]
+      level: INFO
+
+  metrics:
+    enabled: true
+    # NetBox serves its metrics on 8080. Granian's own exporter would add a Service port that no pod serves.
+    granian:
+      enabled: false
+  podAnnotations:
+    prometheus.io/scrape: "true"
+    prometheus.io/port: "8080"
+    prometheus.io/path: /metrics
+
+  persistence:
+    annotations:
+      argocd.argoproj.io/sync-options: Prune=false,Delete=false
+
+  # Bitnami publishes these images only as "latest": the digest pins them.
+  # The subcharts' own network policies are off: the namespace has one policy.
+  # Explicit resources: the charts' default preset is not sized for a database.
+  postgresql:
+    image:
+      tag: "latest@sha256:8e5143aaefb1a46693252f87a3119d2bc2564e1e74b27fed6b287a5437808c0e"
+    auth:
+      existingSecret: netbox-secrets
+      secretKeys:
+        userPasswordKey: DB_PASSWORD
+      enablePostgresUser: false
+    primary:
+      resources:
+        requests: {cpu: 100m, memory: 256Mi, ephemeral-storage: 50Mi}
+        limits: {cpu: 500m, memory: 512Mi, ephemeral-storage: 2Gi}
+      persistence:
+        size: 1024Mi
+      networkPolicy:
+        enabled: false
+  valkey:
+    image:
+      tag: "latest@sha256:9d8773f99505fb8b3cc21b7bed18bd840dfbf6c0999a892475ebae628ca7aff2"
+    architecture: standalone
+    auth:
+      existingSecret: netbox-secrets
+      existingSecretPasswordKey: REDIS_PASSWORD
+    networkPolicy:
+      enabled: false
+    primary:
+      resources:
+        requests: {cpu: 50m, memory: 64Mi, ephemeral-storage: 50Mi}
+        limits: {cpu: 250m, memory: 192Mi, ephemeral-storage: 2Gi}
+      persistence:
+        size: 1024Mi
+
+# Generated once in Vault at netbox/<env>, copied into netbox-secrets.
+vault-secrets:
+  keys: [api_token_pepper, db_password, redis_password, secret_key, superuser_api_key, superuser_api_token, superuser_password]
+  # A v2 API token is a 12-character key and a 40-character secret.
+  pushTemplate:
+    engineVersion: v2
+    mergePolicy: Merge
+    data:
+      superuser_api_key: "{{ .superuser_api_key | trunc 12 }}"
+      superuser_api_token: "{{ .superuser_api_token | trunc 40 }}"
+  target:
+    name: netbox-secrets
+    template:
+      engineVersion: v2
+      # The chart mounts email and email_password even with no mail server.
+      data:
+        username: admin
+        email: admin@example.com
+        secret_key: "{{ .secret_key }}"
+        password: "{{ .superuser_password }}"
+        email_password: ""
+        api_token: "{{ .superuser_api_token }}"
+        api_key: "{{ .superuser_api_key }}"
+        # Pepper 1 for v2 tokens.
+        api_token_peppers: '{{ dict "1" .api_token_pepper | toJson }}'
+        DB_PASSWORD: "{{ .db_password }}"
+        REDIS_PASSWORD: "{{ .redis_password }}"
+
+# Besides its own pods, DNS and the API server: the router and Prometheus reach the web pod.
+network-policies:
+  ingress:
+    - from:
+        - namespaceSelector: {matchLabels: {kubernetes.io/metadata.name: openshift-ingress}}
+        - namespaceSelector: {matchLabels: {kubernetes.io/metadata.name: monitoring}}
+          podSelector: {matchLabels: {lab/role: metrics-scraper}}
+      ports: [{protocol: TCP, port: 8080}]

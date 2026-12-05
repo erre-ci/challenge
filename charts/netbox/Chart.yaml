@@ -1,0 +1,16 @@
+apiVersion: v2
+name: netbox
+description: >-
+  NetBox lab: official chart with Vault secrets, Route, quota and network policy.
+  The release name netbox-<env> determines the Vault path and role.
+version: 1.0.0
+dependencies:
+  - name: netbox
+    version: 8.4.0
+    repository: https://charts.netbox.oss.netboxlabs.com/
+  - name: vault-secrets
+    version: 1.0.0
+    repository: file://../vault-secrets
+  - name: network-policies
+    version: 1.0.0
+    repository: file://../network-policies
