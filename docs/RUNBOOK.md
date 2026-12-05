@@ -31,18 +31,22 @@ NS=netbox-$env
 
 ### NetBox does not answer
 
-Find out whether the Route, the readiness or the database is the cause, before
-changing anything.
+Find out whether the Route, the readiness, the token or the database is the
+cause, before changing anything.
 
-1. Read three signals. The router answers `503` both for a Route it does not
+1. Read the signals. The router answers `503` both for a Route it does not
     know and for a Service with no ready pod. The `READY` column of the web pod
     shows which one it is. The `ENDPOINTS` column of the slice `netbox-<env>-…`
-    lists the address of the pod even when the pod is not ready.
+    lists the address of the pod even when the pod is not ready. The last call
+    sends the API token.
 
     ```bash
     host=$(oc -n $NS get route $NS -o jsonpath='{.spec.host}')
     curl -sk -o /dev/null -w '%{http_code}\n' --max-time 10 "https://$host/login/"
     oc -n $NS get pods,endpointslices
+    auth=$(oc -n $NS get secret netbox-secrets \
+      -o go-template='Authorization: Bearer nbt_{{.data.api_key | base64decode}}.{{.data.api_token | base64decode}}')
+    curl -sk -o /dev/null -w '%{http_code}\n' --max-time 10 -H "$auth" "https://$host/api/status/"
     ```
 
 2. **Route:** `/login/` fails while the web pod is `1/1` and its address is in
@@ -62,10 +66,17 @@ changing anything.
     oc -n $NS logs deploy/$NS -c netbox --tail=200 | grep -Fv granian.access
     ```
 
-4. **Database:** `/login/` answers and the smoke test of [Check the
-    status](#check-the-status) fails. The readiness probe does not see the
-    database: with PostgreSQL stopped on `dev`, `/login/` kept answering `200`
-    and the pod stayed `1/1`, while the API answered `500`.
+4. **Token:** `/login/` answers `200` and the API answers `403`: NetBox
+    refuses the token in `netbox-secrets`. Check that External Secrets copied
+    it from Vault:
+
+    ```bash
+    oc -n $NS get externalsecret
+    ```
+
+5. **Database:** `/login/` answers `200` and the API answers `500`. The
+    readiness probe does not see the database: with PostgreSQL stopped on
+    `dev`, the pod stayed `1/1`.
 
     ```bash
     oc -n $NS get pods,pvc
@@ -93,12 +104,11 @@ The fix is a pull request or, when a release caused it,
     oc -n $NS get events --sort-by=.lastTimestamp | tail -20
     ```
 
-2. Revert the pull request that brought the change, and merge. For `prod`,
-    the one to revert is the promotion; then sync as in
-    [Switch the environment](#switch-the-environment). A revert does not undo a
-    database migration: to go back to the old data, follow
-    [Restore the database](#restore-the-database) with a dump taken before the
-    release.
+2. Revert the pull request that brought the change, and merge. For `prod`, the
+    one to revert is the promotion; then sync as in [Switch the
+    environment](#switch-the-environment). A revert does not undo a database
+    migration. To go back to the old data, follow [Restore the
+    database](#restore-the-database) with a dump taken before the release.
 
 3. Follow the rollout as in step 3 of [Release](#release): on `dev` the loop
     ends when the smoke test passes on the revert commit. On `prod`,
@@ -233,6 +243,7 @@ explains the symptom or excludes a layer:
 | Application `not permitted in project` | Add what the message names (the repository, the namespace or the kind) to `argocd/projects/<project>.yaml` |
 | Argo CD cannot sync its own fix | [Recover Argo CD](#recover-argo-cd) |
 | `make argocd` stops: `Use a clean checkout of origin/main` | Merge the change first, then `git switch main && git pull`; to test a branch on purpose, `REQUIRE_MAIN=no` |
+| `make argocd` installs on another cluster than the current one | It always uses the context in `kube_context` of `bootstrap/group_vars/all.yml`: `microshift`, the context that CRC creates |
 
 ## Routine maintenance
 
@@ -261,8 +272,8 @@ nothing: every target is up.
 
 ### Read logs and metrics
 
-NetBox writes its logs in JSON, at level `INFO` in `prod` and `DEBUG` in `dev`;
-the lines of its start, such as the migrations, are plain text. Grafana is at
+NetBox writes its logs in JSON, at level `INFO` in `prod` and `DEBUG` in `dev`.
+The lines of its start, such as the migrations, are plain text. Grafana is at
 the host of `oc -n monitoring get route grafana`; the password of its `admin`
 user is in the Secret `grafana-admin`, under the key `admin-password`.
 
@@ -301,11 +312,11 @@ The script does not record pods: their addresses change at every rollout. A
 Service with no pod behind it, for example with zero replicas or without a
 selector, is recorded with no image: NetBox shows a dash.
 
-The script marks its objects with the tag `microshift-sync`. A run updates
-them and deletes the Services, addresses, networks and tenants that are gone
-from the cluster: do not add the tag to your own objects. The script also
-replaces the home dashboard of the `admin` user. It needs `oc` and the Python
-of the installation; run only one at a time.
+The script marks its objects with the tag `microshift-sync`. A run updates them.
+It also deletes the Services, addresses, networks and tenants that are gone from
+the cluster, so do not add the tag to your own objects. The script also replaces
+the home dashboard of the `admin` user. It needs `oc` and the Python of the
+installation; run only one at a time.
 
 ```bash
 make inventory ENV=$env
@@ -375,17 +386,17 @@ The block stops before any change when the value is empty.
 For `redis_password`, run the same Vault, sync and restart steps: Valkey
 restarts by itself when its liveness probe fails with the new password.
 
-**Expected result:** the Secret holds the new value after the forced sync, web
-and worker restart and the smoke test passes. Tested on `dev` for `db_password`
-and `redis_password`.
+**Expected result:** the Secret holds the new value after the forced sync, the
+web and worker pods restart, and the smoke test passes. Tested on `dev` for
+`db_password` and `redis_password`.
 
 ## Tasks
 
 ### Release
 
 1. Open a pull request with the change. For a new NetBox image, set
-    `netbox.image.tag` in `apps/netbox/values.yaml` and move the submodule to
-    the same tag of the fork: CI checks that the two match.
+    `netbox.image.tag` in `apps/netbox/values.yaml`. Move the submodule to the
+    same tag of the fork: CI checks that the two match.
 
     ```bash
     tag=v4.7.6-lab.2
@@ -492,7 +503,7 @@ Alerting is off. It is ready in one file,
 `NetBoxApiErrors`, and Alertmanager with a Slack destination.
 
 1. Check that the user ID in the file is in the range of the `monitoring`
-    namespace: a pod with a user ID outside the range is refused.
+    namespace. OpenShift refuses a pod with a user ID outside the range.
 
     ```bash
     oc get namespace monitoring -o jsonpath='{.metadata.annotations.openshift\.io/sa\.scc\.uid-range}{"\n"}'
@@ -507,9 +518,9 @@ Alerting is off. It is ready in one file,
     `platform/monitoring/network-policies.yaml`, let the `monitoring`
     namespace reach Slack on port 443.
 
-4. To turn alerting off, use two pull requests: the first takes the file out
-    of `valueFiles`, the second removes the kind StatefulSet, when Alertmanager
-    is gone. In one pull request, the two changes leave the StatefulSet running
+4. To turn alerting off, use two pull requests. The first takes the file out of
+    `valueFiles`. The second removes the kind StatefulSet, after Alertmanager is
+    gone. In one pull request, the two changes leave the StatefulSet running
     while Argo CD shows `Synced`.
 
 **Expected result:** the pod `alertmanager-0` is ready. In the test on `dev`,

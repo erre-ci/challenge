@@ -30,7 +30,7 @@ Three constraints:
 |---|---|
 | Client, a browser or an API consumer | Reaches NetBox over HTTPS through its Route |
 | Engineer | Installs Argo CD with `make`, opens pull requests, syncs `prod` and Argo CD by hand |
-| This repository on GitHub | Source of every manifest; its CI validates each pull request |
+| This repository on GitHub | Source of every manifest; its CI validates each pull request and each push to `main` |
 | The fork on GitHub | Builds, scans, signs and publishes the NetBox image |
 | Registries and Helm repositories | Serve the images and the charts the cluster pulls |
 
@@ -111,17 +111,15 @@ one set for both environments and follow `main`.
   of each Application; `default` allows nothing. Kyverno checks every rendered
   manifest in CI. It asks for explicit image tags (a digest when a tag moves)
   and for CPU and memory requests and limits. It refuses a pod that asks for
-  root or for access to the node, a Secret that does not come from Vault and
-  an allow-all network rule.
-- **Secrets:** One Vault role per consumer, bound to its service account, that
-  reads and creates only its own path.
-- **Workload identity:** Web and worker share one service account; PostgreSQL
-  and Valkey have their own. Only the worker mounts its service account
-  token, because its init container waits for the web rollout. Its Role can
-  only read Deployments, StatefulSets and ReplicaSets in its namespace.
-  Containers run non-root with a read-only root filesystem and no
-  capabilities.
-- **Network:** One policy per namespace denies everything except its own pods,
+  root or for access to the node. It also refuses a Secret that does not come
+  from Vault, and an allow-all network rule. - **Secrets:** One Vault role per
+  consumer, bound to its service account, that reads and creates only its own
+  path. - **Workload identity:** Web and worker share one service account;
+  PostgreSQL and Valkey have their own. Only the worker mounts its service
+  account token, because its init container waits for the web rollout. Its Role
+  can only read Deployments, StatefulSets and ReplicaSets in its namespace.
+  Containers run non-root with a read-only root filesystem and no capabilities.
+  - **Network:** One policy per namespace denies everything except its own pods,
   DNS and port 6443, where the API server answers, plus:
 
 | Namespace | Also allowed | What it stops |
@@ -150,9 +148,9 @@ by hand.
 ### Umbrella chart around the official one
 
 `charts/netbox` wraps the official chart, so a chart upgrade is one dependency
-version and the lab adds only its Vault objects, Route, quota and network
-policy. The alternatives, a fork of that chart or hand-written manifests, are
-more work to maintain. The limit is that its values decide what can be set.
+version. The lab adds only its Vault objects, Route, quota and network policy.
+The alternatives, a fork of that chart or hand-written manifests, are more work
+to maintain. The limit is that its values decide what can be set.
 
 ### `dev` on `main`, `prod` on a release tag, synced by hand
 

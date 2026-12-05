@@ -10,6 +10,9 @@ A platform engineering lab that runs NetBox with GitOps on a local MicroShift
 cluster. Use it to deploy a NetBox image, find out why a release failed, and
 roll back.
 
+> [!NOTE]
+> Every command in this repository runs in Bash and in Zsh, the default shell of macOS.
+
 If you only want to install the lab, follow the [Quick start](#quick-start).
 For the full release scenario, follow the [Demo](docs/DEMO.md).
 
@@ -52,11 +55,10 @@ network infrastructure: open source, maintained by NetBox Labs under the Apache
 2.0 license. It models data center assets (DCIM) and IP address space (IPAM):
 what exists, where it is, how it is connected and which addresses it uses.
 
-Other teams do not log in to a device to change it. They write to NetBox
-through its REST API and read it the same way or with GraphQL, by hand or from
-automation such as Ansible and Terraform. That is the scenario of the
-challenge: one team runs a service that the other teams use for their
-operational requests.
+Other teams do not log in to a device to change it. They write to NetBox through
+its REST API, and read it with REST or GraphQL. They do it by hand or from
+automation such as Ansible and Terraform. That is the scenario of the challenge:
+one team runs a service that the other teams use for their operational requests.
 
 ### Why not Online Boutique?
 
@@ -101,23 +103,22 @@ Not used: LDAP and SSO, email, plugins.
 
 ### Prerequisites
 
+- An arm64 machine, macOS or Linux, with 4 CPUs, 8 GiB of memory and 31 GiB
+  of disk: the NetBox image is published for `linux/arm64` only
 - Git and GNU Make (on macOS, the Xcode Command Line Tools)
 - [CRC](https://console.redhat.com/openshift/create/local) 2.65.0, and the pull
   secret from the same page: `crc start` asks for it
 - [Helm](https://helm.sh/docs/intro/install/) 4.3.2
 - [Python](https://www.python.org/downloads/) 3.13
+- `oc` in your terminal: run `eval "$(crc oc-env)"` in each new terminal
 
-Optional:
+### Clone the repository
 
-- [Docker](https://docs.docker.com/get-started/get-docker/) with Buildx, only
-  to build the image locally
-- [GitHub CLI](https://cli.github.com/) (`gh`), to open and merge pull requests
-  from the terminal
+```bash
+git clone --recurse-submodules https://github.com/erre-ci/challenge.git && cd challenge
+```
 
-The lab needs an arm64 machine, with 4 CPUs, 8 GiB of memory and 31 GiB of
-disk to run one NetBox environment.
-
-### Installation
+### Install the lab
 
 1. Start the cluster:
 
@@ -129,28 +130,18 @@ disk to run one NetBox environment.
     crc setup && crc start && eval "$(crc oc-env)"
     ```
 
-2. Clone the repository:
-
-    ```bash
-    git clone --recurse-submodules https://github.com/erre-ci/challenge.git && cd challenge
-    ```
-
-3. Install Argo CD, which then deploys the lab from Git:
+2. Install Argo CD, which then deploys the lab from Git:
 
     ```bash
     python3.13 -m venv .venv && source .venv/bin/activate
     make deps argocd
     ```
 
-    `make argocd` always uses the `microshift` context that CRC creates
-    (`kube_context` in `bootstrap/group_vars/all.yml`), even when another
-    context is current.
-
-4. Wait until `oc -n argocd get application argocd` shows the Application. An
+3. Wait until `oc -n argocd get application argocd` shows the Application. An
     Application is the Argo CD object that deploys one part of the lab; `root`
     creates this one.
 
-5. Sync it by hand, on the first installation only. A sync applies what Git
+4. Sync it by hand, on the first installation only. A sync applies what Git
     says: this one applies the network policy of the `argocd` namespace.
     [Upgrade Argo CD](docs/RUNBOOK.md#upgrade-argo-cd) explains the command.
 
@@ -159,15 +150,39 @@ disk to run one NetBox environment.
       -p '{"operation":{"initiatedBy":{"username":"engineer"},"sync":{"syncOptions":["ServerSideApply=true"]}}}'
     ```
 
-6. Check the result. The lab is ready when the first command shows every
-    Application `Synced` and `Healthy` and the second prints
-    `netbox-dev ok on <commit>`. If not, wait and run them again: the cluster
-    pulls the images and NetBox migrates the database.
+### Verify
 
-    ```bash
-    oc -n argocd get applications
-    make smoke
-    ```
+Check that the lab is ready:
+
+```bash
+oc -n argocd get applications
+make smoke
+```
+
+If it is not ready, wait and run the two commands again: the cluster pulls the
+images and NetBox migrates the database. On one clean run, the lab was ready
+about 9 minutes after `make argocd` started. A working lab prints:
+
+```text
+NAME                        SYNC STATUS   HEALTH STATUS
+argocd                      Synced        Healthy
+netbox-dev                  Synced        Healthy
+platform-external-secrets   Synced        Healthy
+platform-grafana            Synced        Healthy
+platform-prometheus         Synced        Healthy
+platform-vault              Synced        Healthy
+root                        Synced        Healthy
+
+netbox-dev ok on <commit>
+```
+
+If `make smoke` fails, its message names the layer to check first:
+
+| Message | First check |
+|---|---|
+| `is not Synced and Healthy` | Argo CD: [Troubleshooting](docs/RUNBOOK.md#troubleshooting) |
+| `/api/status/ did not answer` | The Route, the token or the database: [NetBox does not answer](docs/RUNBOOK.md#netbox-does-not-answer) |
+| `reports no running worker` | The worker starts after the web rollout: wait, then read `oc -n netbox-dev get pods` |
 
 ### Remove the lab
 
@@ -175,40 +190,26 @@ disk to run one NetBox environment.
 
 ## Usage
 
-After the installation, NetBox answers on its Route, the OpenShift object that
-makes it reachable from outside the cluster. Print the Route and the password
-of the `admin` user:
-
-```bash
-oc -n netbox-dev get route netbox-dev
-oc -n netbox-dev get secret netbox-secrets -o jsonpath='{.data.password}' | base64 -d
-```
-
-Add the cluster to the inventory: the node, the networks, the Services and the
-container images of their pods.
+`make inventory` records the cluster in NetBox:
 [Record the cluster in NetBox](docs/RUNBOOK.md#record-the-cluster-in-netbox)
-has the details.
+lists what it writes.
 
 ```bash
 make inventory
 ```
 
-Log in as `admin` to see the result on the home page:
+In the browser, open the host and log in as `admin`, with the password that
+these commands print. NetBox answers on its Route, the OpenShift object that
+makes it reachable from outside the cluster.
+
+```bash
+oc -n netbox-dev get route netbox-dev -o jsonpath='{.spec.host}{"\n"}'
+oc -n netbox-dev get secret netbox-secrets -o jsonpath='{.data.password}' | base64 -d
+```
+
+The home page lists every recorded Service with the images of its pods:
 
 ![NetBox home page on dev after make inventory: the cluster, the exposed Services, the images of the pods behind each](docs/images/netbox-home.png)
-
-Check that `dev` is in sync and that its API answers with a running worker:
-
-```bash
-make smoke
-```
-
-Build the image locally, with Docker, and run its check; the lab itself pulls
-the published one:
-
-```bash
-make image
-```
 
 ## Directory structure
 
@@ -244,8 +245,8 @@ make image
 - [Architecture](docs/ARCHITECTURE.md): components, flows, decisions, security,
   limits
 - [Runbook](docs/RUNBOOK.md): incidents, troubleshooting, maintenance, tasks
-- [Demo](docs/DEMO.md): a guide to test the lab, in the eleven steps of the
-  challenge
+- [Demo](docs/DEMO.md): a guide to test the lab, from the installation to a
+  failed release and its rollback
 - [Krateo evaluation](docs/KRATEO.md): a design for self-service, with a NetBox
   on each edge site
 - [AI usage](docs/AI-USAGE.md): which models were used and for what

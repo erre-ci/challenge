@@ -1,9 +1,9 @@
 # Krateo evaluation
 
 Krateo is an open-source platform for self-service: a team requests a service
-from a form, and Krateo creates it from a template. The scenario here: a
-company opens construction sites, and each site, a barracks or a new building,
-gets a portable arm64 system that runs Kubernetes and its own NetBox.
+from a form, and Krateo creates it from a template. The scenario here: a company
+opens construction sites, such as a barracks or a new building. Each site gets a
+portable arm64 system that runs Kubernetes and its own NetBox.
 
 > [!NOTE]
 > This page describes a design: nothing on it is installed in the lab.
