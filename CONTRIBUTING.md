@@ -16,8 +16,8 @@ Every pull request, and every push to `main`, runs two jobs:
 - `validate`: argocd-diff-preview starts Argo CD in a temporary cluster and
   renders every Application that follows `main`. Then kubeconform and the
   Kyverno policies check the manifests. `prod` follows a tag, so CI renders and
-  checks it only in a pull request that changes its Application, such as a
-  promotion
+  checks it on every push to `main`, and in a pull request only when the pull
+  request changes its Application, such as a promotion
 - `lint`:
   - scripts: ShellCheck and Ruff on `scripts/`
   - bootstrap: Ansible Lint, including its playbook syntax check
@@ -40,15 +40,15 @@ On a running cluster, `make smoke` checks the NetBox API.
 
 kubeconform takes the schemas it does not find online from
 `.github/crd-schemas/`. When you upgrade the Bank-Vaults operator, regenerate
-the Vault schema from the CRD in its chart, with kubeconform's
-`scripts/openapi2jsonschema.py`. The Route schema comes from `v1` of the
-cluster's CRD (`oc get crd routes.route.openshift.io -o json`) without its
-`allOf` rules, which need the defaults the API server adds.
+the Vault schema from the CRD in its chart, with `scripts/openapi2jsonschema.py`
+of [kubeconform](https://github.com/yannh/kubeconform). The Route schema comes
+from `v1` of the cluster's CRD (`oc get crd routes.route.openshift.io -o json`)
+without its `allOf` rules, which need the defaults the API server adds.
 
 ## Documentation site
 
-The pages in `docs/` are also an MkDocs site, set up in `mkdocs.yml`: the
-README is its home page, and this page is in its menu. With the same virtual
+The pages in `docs/` are also an MkDocs site, set up in `mkdocs.yml`. The README
+is its home page, and this page is in its menu. With the same virtual
 environment, from the repository root, `make docs` serves a preview at
 `http://127.0.0.1:8000` and reloads it on every change. `mkdocs build` writes
 the site to `site/` and stops on any warning.

@@ -1,15 +1,21 @@
 # AI usage
 
-I broke the challenge into tasks, defined the checks for each one, and designed and implemented the main structure of the lab.
-Opus reviewed my changes during development. I decided which suggestions to apply.
-I used AI to generate the NetBox inventory script and draft the documentation.
-Fable reviewed the completed lab, ran tests, and applied fixes.
-I personally reviewed every change, including the AI-generated code and fixes. I tested the implementation and the runbook procedures on the `dev` cluster myself.
+I used AI as a lever, not as the author: I kept the ideas, the design and the
+tests, and the AI wrote and reviewed code under my control.
+
+I broke the challenge into tasks, defined the checks for each one, and designed
+and implemented the main structure of the lab. Opus reviewed my changes during
+development. I decided which suggestions to apply. I used Opus to generate the
+NetBox inventory script and draft the documentation, and AI to draw the diagrams
+from my draw.io sketches. Fable reviewed the completed lab, ran tests, and
+applied fixes. I personally reviewed every change, including the AI-generated
+code and fixes. I tested the implementation and the runbook procedures on the
+`dev` cluster myself.
 
 | Tool or model | Used for |
 |---|---|
 | Claude Code | The tool I worked in: the coding agent of Anthropic, in the terminal |
-| Claude Opus 5.5 (`claude-opus-5-5`) | Reviewed my changes during development |
+| Claude Opus 5.5 (`claude-opus-5-5`) | Reviewed my changes during development; wrote the inventory script and the documentation drafts |
 | Claude Fable 5.2 (`claude-fable-5-2`) | Review, tests and fixes of all of it, at the end |
 
 ## Method
@@ -21,7 +27,7 @@ I personally reviewed every change, including the AI-generated code and fixes. I
     checkpoint: a command or a result that shows the point is done, such as
     `make lint`, green CI on the pull request or `make smoke` on the cluster.
 3. **Go top down, to simple problems.** I split each point until a problem was
-    small enough for one prompt and one check.
+    small enough for one change and one check.
 4. **Write every prompt against AI slop.** AI slop is output that looks right
     but is empty or wrong. Every prompt asked for the same things: say what you
     observed and what you only read, remove filler and repeated text, keep only
@@ -37,18 +43,23 @@ I personally reviewed every change, including the AI-generated code and fixes. I
 
 ## Where the AI helped
 
-- **Analysis:** I kept the findings of the review that I could reproduce with
-  a command. I corrected one that said a Service has an image version: a
-  Service has none.
-- **Implementation:** the AI wrote all of `scripts/netbox-inventory.py`. I
-  took the pods out of the inventory, because their addresses change at every
-  rollout. A second run reports every object as unchanged.
+- **Analysis:** the AI reviewed the repository file by file. I kept the findings
+  that I could reproduce with a command. I corrected one that said a Service has
+  an image version: a Service has none. The value: defects were found and proven
+  before the delivery.
+- **Implementation:** Opus wrote all of `scripts/netbox-inventory.py`. I took
+  the pods out of the inventory, because their addresses change at every
+  rollout. A second run reports every object as unchanged. The value: one
+  command, `make inventory`, records the cluster in NetBox.
 - **Operations:** the AI proposed `oc rollout status` to follow a release. The
-  command returned before the worker was ready, so the runbook repeats the
-  smoke test instead. The example below is a second case.
-- **Documentation:** the AI wrote the pages from the code. Generated text
-  repeats itself, so the pages took several review passes. I removed the
-  runbook steps that were never tested.
+  command returned before the worker was ready, so the runbook repeats the smoke
+  test instead. The value: a release counts as done only when the API answers
+  with a running worker. The example below is a second case.
+- **Documentation:** Opus drafted the pages from my notes during development and
+  from the code reviews. The AI drew the diagrams from my draw.io sketches.
+  Generated text repeats itself, so the pages took several review passes. I
+  removed the runbook steps that were never tested. The value: the runbook says
+  what was tested on `dev` and what was not.
 
 ## One example
 
@@ -67,7 +78,7 @@ I personally reviewed every change, including the AI-generated code and fixes. I
   each conclusion.
 - I put no secret in a prompt.
 - The AI merged, deleted or acted on the cluster only when I asked.
-- Nothing reached `main` without green CI.
+- Every commit on `main` passed CI.
 
 ## Deliverables of the challenge
 
@@ -86,7 +97,8 @@ I personally reviewed every change, including the AI-generated code and fixes. I
 ## Final review
 
 I also asked Claude Fable 5.2 to score the repository as a reviewer would. The
-same AI worked on the repository, so the scores are a self-assessment.
+same AI worked on the repository, so the scores are a self-assessment. The
+scores were given before the last changes to the documentation.
 
 | Score | Result | Progress |
 |---|---|---|
