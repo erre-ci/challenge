@@ -52,8 +52,8 @@ jobs:
             base_dir=empty
             mkdir -p empty
           fi
-          # Applications on main render from the PR. prod renders from its tag, and only when the PR changes its
-          # Application. One retry: chart downloads fail now and then.
+          # Applications on main render from the PR. prod renders from its tag: on a push to main, and in a PR
+          # only when the PR changes its Application. One retry: chart downloads fail now and then.
           for attempt in 1 2; do
             docker run --network=host -v /var/run/docker.sock:/var/run/docker.sock \
               -v "$PWD/$base_dir:/base-branch" -v "$PWD/target:/target-branch" -v "$PWD/output:/output" \
