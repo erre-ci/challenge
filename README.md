@@ -26,7 +26,7 @@ For the full release scenario, follow the [Demo](docs/DEMO.md).
 - [Usage](#usage)
 - [Directory structure](#directory-structure)
 - [Documentation](#documentation)
-- [Feedback and contributing](#feedback-and-contributing)
+- [Tests and contributing](#tests-and-contributing)
 - [License](#license)
 
 ## Highlights
@@ -252,11 +252,13 @@ The home page lists every recorded Service with the images of its pods:
 The same pages also build with MkDocs: see
 [Documentation site](CONTRIBUTING.md#documentation-site).
 
-## Feedback and contributing
+## Tests and contributing
 
 Open an [issue](https://github.com/erre-ci/challenge/issues) for
 questions and problems. Pull requests are accepted when their checks are green:
-[Contributing](CONTRIBUTING.md) has the workflow and the tests.
+[Contributing](CONTRIBUTING.md) has the workflow, and
+[Tests](CONTRIBUTING.md#tests) shows how to run the checks of CI with
+`make lint`.
 
 ## License
 
