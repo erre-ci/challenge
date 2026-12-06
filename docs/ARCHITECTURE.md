@@ -119,7 +119,7 @@ one set for both environments and follow `main`.
   and Valkey have their own. Only the worker mounts its service account
   token, because its init container waits for the web rollout. Its Role can
   only read Deployments, StatefulSets and ReplicaSets in its namespace.
-  Containers run non-root with a read-only root filesystem and no
+  NetBox containers run non-root with a read-only root filesystem and no
   capabilities.
 - **Network:** One policy per namespace denies everything except its own pods,
   DNS and port 6443, where the API server answers, plus:

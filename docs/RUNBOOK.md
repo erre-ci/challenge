@@ -502,29 +502,23 @@ Alerting is off. It is ready in one file,
 `platform/prometheus/values-alerting.yaml`: two rules, `NetBoxDown` and
 `NetBoxApiErrors`, and Alertmanager with a Slack destination.
 
-1. Check that the user ID in the file is in the range of the `monitoring`
-    namespace. OpenShift refuses a pod with a user ID outside the range.
-
-    ```bash
-    oc get namespace monitoring -o jsonpath='{.metadata.annotations.openshift\.io/sa\.scc\.uid-range}{"\n"}'
-    ```
-
-2. Create the Secret `alertmanager-slack` in `monitoring`, with the Slack
+1. Create the Secret `alertmanager-slack` in `monitoring`, with the Slack
     webhook URL under the key `url`.
 
-3. Open one pull request with three changes. Add the file to `valueFiles` in
+2. Open one pull request with three changes. Add the file to `valueFiles` in
     `argocd/applications/platform/platform-prometheus.yaml`. Allow the kind
     StatefulSet in `argocd/projects/platform.yaml`. In
     `platform/monitoring/network-policies.yaml`, let the `monitoring`
     namespace reach Slack on port 443.
 
-4. To turn alerting off, use two pull requests. The first takes the file out of
+3. To turn alerting off, use two pull requests. The first takes the file out of
     `valueFiles`. The second removes the kind StatefulSet, after Alertmanager is
     gone. In one pull request, the two changes leave the StatefulSet running
     while Argo CD shows `Synced`.
 
-**Expected result:** the pod `alertmanager-0` is ready. In the test on `dev`,
-with PostgreSQL stopped, `NetBoxApiErrors` fired and reached Alertmanager; the
-delivery to Slack was not tested.
+**Expected result:** the pod `alertmanager-0` is ready. In a test on `dev`, with
+PostgreSQL stopped, `NetBoxApiErrors` fired and reached Alertmanager. That test
+used fixed user IDs; with the current file, Alertmanager was only started, in a
+temporary namespace. The delivery to Slack was not tested.
 
 [argocd-application]: https://github.com/erre-ci/challenge/blob/main/argocd/applications/argocd.yaml
