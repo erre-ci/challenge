@@ -27,8 +27,9 @@ a submodule: change the fork in its own repository, never here.
 
 ## Before a pull request
 
-`make lint` runs every check of the `lint` job of CI, including a render of the
-NetBox chart with the `dev` and the `prod` values.
+`make lint` runs the checks of the `lint` job of CI, including a render of the
+NetBox chart with the `dev` and the `prod` values. Only CI checks that the
+submodule `netbox/` is at the fork's tag.
 
 ```bash
 make lint

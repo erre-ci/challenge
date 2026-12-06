@@ -36,7 +36,7 @@ ifeq ($(REQUIRE_MAIN),yes)
 endif
 	cd bootstrap && ansible-playbook $(ARGS) argocd.yml
 
-# The same commands as the lint job of the CI, which calls this target.
+# The checks of the lint job of the CI, which calls this target. The job also checks the netbox submodule against the fork's tag.
 lint:
 	cd bootstrap && ansible-lint
 	yamllint --strict .
