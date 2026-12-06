@@ -7,7 +7,7 @@ configs:
 
 dex:
   enabled: false
-# applicationSet.enabled doesn't exist; replicas=0 turns controller off.
+# applicationSet.enabled doesn't exist; replicas=0 turns the ApplicationSet controller off.
 applicationSet:
   replicas: 0
   resources: {requests: {cpu: 10m, memory: 64Mi}, limits: {cpu: 100m, memory: 128Mi}}
@@ -15,11 +15,11 @@ notifications:
   enabled: false
 
 global:
-  # network-policies.yaml here: chart's policy would open what ours closes.
+  # The namespace policy is platform/argocd/network-policies.yaml: the chart's own policies would open what that policy closes.
   networkPolicy:
     create: false
 
-# CPU limits well above the requests: a sync or a render is a burst, and a tight limit only slows it.
+# CPU limits well above the requests: a sync or a render needs a lot of CPU for a short time, and a low limit only slows it.
 controller:
   resources: {requests: {cpu: 100m, memory: 384Mi}, limits: {cpu: "1", memory: 768Mi}}
 repoServer:

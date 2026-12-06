@@ -1,12 +1,13 @@
 #!/usr/bin/env bash
-# Syncs netbox-prod at the commit its release tag points to, then waits for
-# the smoke test to pass on it.
+# sync-prod.sh: syncs netbox-prod at the commit its release tag points to, then waits for
+# the smoke test, scripts/netbox-ok.sh, to pass on it.
+# Run it from a clone whose origin is the repository that Argo CD reads.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
 oc() { command oc --request-timeout=10s -n argocd "$@"; }
 
-# The root Application writes the tag of Git into netbox-prod: wait until it has synced the last commit of its branch.
+# The root Application copies the release tag from Git into the Application netbox-prod: wait until root has synced the last commit of its branch.
 branch=$(oc get application root -o jsonpath='{.spec.source.targetRevision}')
 git fetch --quiet origin "$branch"
 head=$(git rev-parse 'FETCH_HEAD^{commit}')

@@ -10,8 +10,9 @@ Service: whose it is, where it answers and which images its pods run.
 - every Service that has a ClusterIP, with its ports, the images of the pods it selects and,
   when a Route exposes it, its URL, the tag exposed and a button that opens it
 
-Pods are left out: their addresses change at every rollout. Each object carries
-the tag microshift-sync: a later run updates it. A Service, an address, a
+Pods are left out: their addresses change at every rollout. Each object it
+records carries the tag microshift-sync, except the tags, fields and button it
+sets up: a later run updates it. A Service, an address, a
 network or a namespace gone from the cluster is deleted; the cluster, its node
 and what describes them (site, roles, platform, fields) are only updated, so a
 renamed one stays until it is deleted by hand. The home dashboard of the admin
@@ -92,7 +93,7 @@ def plain(value):
 
 
 def ensure(path, query, body, tagged=True, is_exposed=None):
-    """Create the object the query finds none of, or update the fields that differ. Returns its id.
+    """Create the object when the query finds none, or update the fields that differ. Returns its id.
 
     is_exposed adds or removes the tag exposed and leaves every other tag as it is.
     """
@@ -149,9 +150,11 @@ def set_up():
 
 
 def record_cluster():
-    """The site, the cluster, its node with its address, and the two networks in a VRF. Returns the ids the rest needs."""
-    node = oc("get", "nodes")["items"][0]  # MicroShift has one node.
+    """The site, the cluster, its node with its address, and the two networks in a VRF. Returns the ids that the rest of the script needs."""
+    # MicroShift has one node.
+    node = oc("get", "nodes")["items"][0]
     info, name = node["status"]["nodeInfo"], node["metadata"]["name"]
+    # Keeps "cri-o 1.36.6": the build suffix starts with a date (-2026...).
     runtime = info["containerRuntimeVersion"].split("-2")[0].replace("://", " ")
 
     site = named("dcim/sites", "CRC lab", status="active", description="The laptop that runs the CRC virtual machine")
@@ -171,6 +174,7 @@ def record_cluster():
     })
     interface = ensure("virtualization/interfaces", {"virtual_machine_id": vm, "name": "eth0"}, {"virtual_machine": vm, "name": "eth0"})
     node_ip = next(a["address"] for a in node["status"]["addresses"] if a["type"] == "InternalIP")
+    # The node address is in the global table; Service addresses are in the cluster VRF.
     primary = ensure("ipam/ip-addresses", {"address": f"{node_ip}/32", "vrf_id": "null"}, {
         "address": f"{node_ip}/32", "status": "active", "tenant": team, "dns_name": name, "description": "Node",
         "assigned_object_type": "virtualization.vminterface", "assigned_object_id": interface,
@@ -223,6 +227,7 @@ def record_services(vm, vrf):
                 "name": f"{namespace}/{name}", "protocol": protocol.lower(), "ipaddresses": [ip],
                 "ports": sorted(port["port"] for port in service["spec"]["ports"] if port.get("protocol", "TCP") == protocol),
                 "parent_object_type": "virtualization.virtualmachine", "parent_object_id": vm,
+                # NetBox accepts at most 200 characters in a description.
                 "description": ", ".join(short(image) for image in images)[:200],
                 "custom_fields": {"route_url": f"https://{route}" if route else None, "image": ", ".join(images) or None,
                                   "namespace": tenants[namespace]},
@@ -261,6 +266,7 @@ def set_dashboard(cluster, vm, vrf):
         (0, 3, 8, 9, "ObjectListWidget", "Services and the images of their pods", "teal", {"model": "ipam.service", "page_size": 25}),
         (8, 3, 4, 9, "ObjectListWidget", "Change log", None, {"model": "core.objectchange", "page_size": 10}),
     ]
+    # Fixed ids: the dashboard compares equal to the one NetBox has, so a second run changes nothing.
     numbered = [(f"11111111-0000-4000-8000-00000000000{number}", widget) for number, widget in enumerate(widgets, 1)]
     dashboard = {
         "layout": [{"id": uid, "x": x, "y": y, "w": w, "h": h} for uid, (x, y, w, h, *_) in numbered],
@@ -277,7 +283,7 @@ def set_dashboard(cluster, vm, vrf):
 
 
 def delete_stale():
-    """Whatever carries the tag and was not seen in this run is gone from the cluster."""
+    """Delete what carries the tag and was not seen in this run: it is gone from the cluster."""
     for path, ids in seen.items():
         for stale in find(path, tag=TAG):
             if stale["id"] not in ids:

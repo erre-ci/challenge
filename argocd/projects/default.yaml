@@ -1,4 +1,4 @@
-# Default project allows nothing: each Application names its own.
+# The default project allows nothing: each Application names its own project.
 apiVersion: argoproj.io/v1alpha1
 kind: AppProject
 metadata:

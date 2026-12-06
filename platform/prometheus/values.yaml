@@ -11,7 +11,7 @@ configmapReload:
   prometheus:
     resources: {requests: {cpu: 10m, memory: 24Mi}, limits: {cpu: 100m, memory: 64Mi}}
 server:
-  # Selected by NetBox network policy.
+  # The network policy of the netbox-<env> namespaces selects this label.
   podLabels: {lab/role: metrics-scraper}
   fullnameOverride: prometheus-server
   retention: 2d

@@ -19,7 +19,7 @@ spec:
         - namespaceSelector:
             matchLabels:
               kubernetes.io/metadata.name: openshift-dns
-      # The DNS pods listen on 5353; the policy applies after the Service's port 53.
+      # The DNS Service listens on 53, the DNS pods on 5353: the policy sees the pod port.
       ports:
         - {protocol: UDP, port: 5353}
         - {protocol: TCP, port: 5353}

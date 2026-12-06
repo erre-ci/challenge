@@ -48,7 +48,7 @@ spec:
       kind: NetworkPolicy
     - group: policy
       kind: PodDisruptionBudget
-    # The worker waits for the web rollout through kubectl
+    # Role and RoleBinding: the worker's init container waits for the web rollout with kubectl.
     - group: rbac.authorization.k8s.io
       kind: Role
     - group: rbac.authorization.k8s.io

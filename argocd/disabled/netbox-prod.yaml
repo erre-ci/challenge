@@ -10,13 +10,13 @@ spec:
     targetRevision: refs/tags/netbox-v1.0.0
     path: charts/netbox
     helm:
-      # Argo CD does not run Helm test hooks
+      # Argo CD does not run Helm test hooks: leave the chart's test pod out.
       skipTests: true
       valueFiles: [../../apps/netbox/values.yaml, ../../apps/netbox/values-prod.yaml]
   destination:
     server: https://kubernetes.default.svc
     namespace: netbox-prod
-  # No automated sync: prod changes only when an engineer syncs it (runbook)
+  # No automated sync: prod changes only when an engineer syncs it (docs/RUNBOOK.md, "Promote")
   syncPolicy:
     syncOptions: [CreateNamespace=true]
     retry: {limit: 10, backoff: {duration: 30s, factor: 2, maxDuration: 5m}}

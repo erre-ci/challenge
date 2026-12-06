@@ -18,7 +18,7 @@ metadata:
 spec:
   provider:
     vault:
-      # The name in the certificate the operator issues.
+      # The name in the certificate that the Bank-Vaults operator issues.
       server: https://vault.vault:8200
       path: secret
       version: v2

@@ -1,8 +1,8 @@
 ---
 gitops_repo_root: "{{ playbook_dir }}/.."
-# Named, so the bootstrap never follows the current context to another cluster.
+# A named context: the bootstrap never uses the current context, which can point to another cluster.
 kube_context: microshift
 
-# One owner for chart, version, release and namespace: the Application that upgrades Argo CD.
+# Chart, version, release and namespace come from one place: the Application that upgrades Argo CD.
 argocd_application: "{{ lookup('ansible.builtin.file', gitops_repo_root + '/argocd/applications/argocd.yaml') | from_yaml }}"
 argocd_chart: "{{ argocd_application.spec.sources | selectattr('chart', 'defined') | first }}"

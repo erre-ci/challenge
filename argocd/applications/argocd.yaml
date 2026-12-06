@@ -25,8 +25,8 @@ spec:
   destination:
     server: https://kubernetes.default.svc
     namespace: argocd
+  # No automated sync: a change to Argo CD or to its network policy is synced by hand (docs/RUNBOOK.md, "Upgrade Argo CD").
   syncPolicy:
-    # Sync controller and namespace network policy changes explicitly.
     # The CRDs are too large for client-side apply
     syncOptions: [ServerSideApply=true]
     retry: {limit: 10, backoff: {duration: 30s, factor: 2, maxDuration: 5m}}

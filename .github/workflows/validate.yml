@@ -9,7 +9,6 @@ on:
 permissions:
   contents: read
 
-# The images the checks run in, pinned by digest.
 env:
   DIFF_PREVIEW_IMAGE: dagandersen/argocd-diff-preview:v0.2.18@sha256:8121606a333bc5de9a8d981222f7035f946e970079417ea48bc304d1e94ec332
   KUBECONFORM_IMAGE: ghcr.io/yannh/kubeconform:v0.8.0@sha256:faffaf43f95aa6425306e1ab8d6fcad72acb9049158f38e574c085ea1ec0f64e
@@ -43,7 +42,7 @@ jobs:
           ARGOCD_CHART_VERSION=$(yq -e '.spec.sources[] | select(.chart == "argo-cd") | .targetRevision' target/argocd/applications/argocd.yaml)
           export ARGOCD_CHART_VERSION
           # A pull request renders its merge commit against main. A push to main renders main against
-          # an empty base: the tool skips the Applications that are the same in both.
+          # an empty base, so every Application renders: the tool skips only the ones that are the same in both.
           if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
             target_branch=refs/pull/${{ github.event.number }}/merge
             base_dir=base
@@ -52,7 +51,7 @@ jobs:
             base_dir=empty
             mkdir -p empty
           fi
-          # Applications on main render from the PR. prod renders from its tag: on a push to main, and in a PR
+          # Applications that follow main render from the PR. prod renders from its tag: on a push to main, and in a PR
           # only when the PR changes its Application. One retry: chart downloads fail now and then.
           for attempt in 1 2; do
             docker run --network=host -v /var/run/docker.sock:/var/run/docker.sock \

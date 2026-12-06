@@ -16,7 +16,7 @@ spec:
   destination:
     server: https://kubernetes.default.svc
     namespace: argocd
-  # Prune removes deleted Applications; no cascade finalizer.
+  # Prune deletes an Application removed from Git. With no cascade finalizer, its resources stay in the cluster.
   syncPolicy:
     automated: {prune: true, selfHeal: true}
     retry: {limit: 10, backoff: {duration: 30s, factor: 2, maxDuration: 5m}}

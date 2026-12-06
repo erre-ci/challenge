@@ -1,7 +1,7 @@
 SHELL := /bin/bash
 .DEFAULT_GOAL := help
 
-# deps before argocd, under make -j too
+# Run deps before argocd, also with make -j.
 .NOTPARALLEL:
 
 ARGS ?=

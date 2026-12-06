@@ -3,7 +3,7 @@ kind: Vault
 metadata:
   name: vault
   annotations:
-    # CRD from operator's chart in same sync.
+    # The Vault CRD comes from the operator's chart in the same sync: skip the dry run until it exists.
     argocd.argoproj.io/sync-options: SkipDryRunOnMissingResource=true
 spec:
   size: 1
@@ -11,20 +11,20 @@ spec:
   bankVaultsImage: ghcr.io/bank-vaults/bank-vaults:v1.33.2
   serviceAccount: vault
   serviceType: ClusterIP
-  # OpenShift restricted-v2 SCC sets user, drops capabilities (no mlock/chown/setcap).
+  # OpenShift restricted-v2 sets the user and drops capabilities, so Vault runs without mlock, chown or setcap.
   platformManagedSecurityContext: true
   skipEntrypointSetup: true
   statsdDisabled: true
   serviceRegistrationEnabled: false
-  # Selected by external-secrets network policy.
+  # The network policy of the external-secrets namespace selects this label.
   vaultLabels: {lab/role: vault-server}
-  # Prometheus scrape off; vault namespace allows only External Secrets.
+  # No scrape: the network policy of the vault namespace lets in only External Secrets.
   vaultAnnotations: {prometheus.io/scrape: "false"}
   vaultConfigurerAnnotations: {prometheus.io/scrape: "false"}
   vaultEnvsConfig:
     - {name: VAULT_ADDR, value: "https://127.0.0.1:8200"}
     - {name: VAULT_CACERT, value: /vault/tls/ca.crt}
-  # Operator CA signs Vault cert; copies ca.crt as vault-tls to reading namespaces.
+  # The operator's CA signs the Vault certificate; its ca.crt is copied as vault-tls to the namespaces that read from Vault.
   caNamespaces: [netbox-dev, netbox-prod, monitoring]
   resources:
     vault: {requests: {cpu: 50m, memory: 128Mi}, limits: {cpu: 500m, memory: 256Mi}}
@@ -41,7 +41,7 @@ spec:
   unsealConfig:
     options:
       preFlightChecks: true
-      # The configurer needs it: Vault 2 serves generate-root only with a token.
+      # The configurer needs the root token: Vault 2 serves generate-root only with a token.
       storeRootToken: true
       secretShares: 1
       secretThreshold: 1
