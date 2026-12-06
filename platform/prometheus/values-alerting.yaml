@@ -1,6 +1,5 @@
 # Alerting for NetBox, ready and not loaded: the lab has none. To turn it on,
-# follow "Turn alerting on or off" in docs/RUNBOOK.md. Tested once on dev, from
-# a temporary branch.
+# follow "Turn alerting on or off" in docs/RUNBOOK.md.
 alertmanager:
   enabled: true
   fullnameOverride: alertmanager
@@ -9,12 +8,9 @@ alertmanager:
   # A change of the configuration restarts the pod: no reload sidecar.
   configmapReload:
     enabled: false
-  # The schema of the chart wants numbers here: a UID of the range of the
-  # monitoring namespace (its openshift.io/sa.scc.uid-range annotation).
-  podSecurityContext:
-    runAsUser: 1000150000
-    runAsGroup: 1000150000
-    fsGroup: 1000150000
+  # OpenShift restricted-v2 assigns UID and fsGroup itself. The schema of the
+  # chart rejects null IDs, so the whole pod security context is removed.
+  podSecurityContext: null
   securityContext:
     runAsUser: null
     runAsGroup: null
