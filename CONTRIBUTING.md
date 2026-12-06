@@ -21,7 +21,8 @@ Every pull request, and every push to `main`, runs two jobs:
 - `lint`: ShellCheck and Ruff on `scripts/`; Ansible Lint on `bootstrap/`,
   with its playbook syntax check; yamllint, and actionlint on the workflow; a
   test that renders the NetBox chart with the `dev` and the `prod` values;
-  PyMarkdown and a strict build of the documentation site
+  PyMarkdown and a strict build of the documentation site; and, in CI only, a
+  check that the submodule `netbox/` is at the commit of the fork's tag
 
 Run the checks of the `lint` job locally from the repository root, with
 ShellCheck and actionlint installed and the Python 3.13 virtual environment
