@@ -3,6 +3,3 @@ plugins:
   # Tables and links do not wrap: every other default rule applies.
   md013:
     enabled: false
-  # Every runbook ends with "Expected result": the same title is fine under different parents.
-  md024:
-    siblings_only: true
