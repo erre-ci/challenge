@@ -16,7 +16,7 @@ spec:
   destination:
     server: https://kubernetes.default.svc
     namespace: netbox-prod
-  # No automated sync: prod changes only when an operator syncs it (runbook)
+  # No automated sync: prod changes only when an engineer syncs it (runbook)
   syncPolicy:
     syncOptions: [CreateNamespace=true]
     retry: {limit: 10, backoff: {duration: 30s, factor: 2, maxDuration: 5m}}
