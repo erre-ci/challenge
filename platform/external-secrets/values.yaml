@@ -1,5 +1,5 @@
 resources: {requests: {cpu: 10m, memory: 64Mi}, limits: {cpu: 250m, memory: 192Mi}}
-# Selected by vault network policy.
+# The network policy of the vault namespace selects this label.
 podLabels: {lab/role: vault-client}
 certController:
   resources: {requests: {cpu: 10m, memory: 96Mi}, limits: {cpu: 250m, memory: 192Mi}}

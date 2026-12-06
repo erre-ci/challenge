@@ -1,4 +1,4 @@
-# Vault role and KV path. Empty: the release name, netbox-dev -> role netbox-dev, path netbox/dev.
+# Vault role and KV path. When empty, they come from the release name: netbox-dev -> role netbox-dev, path netbox/dev.
 # Role, path and policy are in platform/vault/manifests/vault.yaml.
 role: ""
 path: ""

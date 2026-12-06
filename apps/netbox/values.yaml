@@ -32,7 +32,7 @@ netbox:
         secretKeyRef:
           name: netbox-secrets
           key: api_key
-    # The image starts Granian as netbox-docker does: the JSON log settings come from here.
+    # The image starts Granian as netbox-docker does, so these variables give the JSON log settings.
     - name: GRANIAN_LOG_CONFIG
       value: /opt/netbox/docker/granian-log.json
     - name: GRANIAN_LOG_ACCESS_FMT
@@ -73,6 +73,7 @@ netbox:
     prometheus.io/port: "8080"
     prometheus.io/path: /metrics
 
+  # Argo CD never prunes or deletes the media volume: the uploaded files outlive the Application.
   persistence:
     annotations:
       argocd.argoproj.io/sync-options: Prune=false,Delete=false
@@ -135,12 +136,12 @@ vault-secrets:
         email_password: ""
         api_token: "{{ .superuser_api_token }}"
         api_key: "{{ .superuser_api_key }}"
-        # Pepper 1 for v2 tokens.
+        # Pepper ID 1, which NetBox uses to hash v2 tokens.
         api_token_peppers: '{{ dict "1" .api_token_pepper | toJson }}'
         DB_PASSWORD: "{{ .db_password }}"
         REDIS_PASSWORD: "{{ .redis_password }}"
 
-# Besides its own pods, DNS and the API server: the router and Prometheus reach the web pod.
+# The network-policies chart allows the namespace's own pods, DNS and the API server; this rule also lets the router and Prometheus reach the web pod on 8080.
 network-policies:
   ingress:
     - from:

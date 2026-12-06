@@ -13,7 +13,7 @@ spec:
   destinations:
     - server: https://kubernetes.default.svc
       namespace: argocd
-  # Everything: the chart brings CRDs and cluster roles. Only Argo CD and the root Application use this project.
+  # Everything: the Argo CD chart brings CRDs and cluster roles. Only Argo CD and the root Application use this project.
   clusterResourceWhitelist:
     - group: "*"
       kind: "*"

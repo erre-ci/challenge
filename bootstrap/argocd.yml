@@ -14,7 +14,7 @@
         create_namespace: true
         values_files:
           - "{{ gitops_repo_root }}/platform/argocd/values.yaml"
-        # Argo CD owns these fields after its first sync: a recovery takes them back.
+        # Argo CD owns these fields after its first sync: force_conflicts lets a new bootstrap run, as in a recovery, take them over.
         force_conflicts: true
         wait: true
         timeout: 5m

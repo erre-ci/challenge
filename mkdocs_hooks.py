@@ -15,7 +15,7 @@ def on_files(files, config):
         text = (root / source).read_text()
         for title in MENUS:
             text = re.sub(rf"^## {title}\n.*?(?=^## )", "", text, flags=re.M | re.S)
-        # In the site the pages of docs/ are next to this one, and the licence stays on GitHub.
+        # In the site the pages of docs/ are in the same folder as this page, and the licence stays on GitHub.
         text = text.replace("](docs/", "](").replace("](LICENSE.txt)", f"]({REPOSITORY}LICENSE.txt)")
         files.append(File.generated(config, page, content=text))
     return files

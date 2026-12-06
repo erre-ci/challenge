@@ -5,7 +5,7 @@ metadata:
 spec:
   hard: {{- required "resourceQuota.hard is set in values-<env>.yaml" (.Values.resourceQuota | default dict).hard | toYaml | nindent 4 }}
 ---
-# A quota on requests rejects a container without them: defaults for those the chart leaves unsized.
+# A quota on requests rejects a container without them: the LimitRange gives defaults to the containers the chart does not size.
 apiVersion: v1
 kind: LimitRange
 metadata:

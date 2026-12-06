@@ -10,7 +10,7 @@ spec:
     targetRevision: main
     path: charts/netbox
     helm:
-      # Argo CD does not run Helm test hooks
+      # Argo CD does not run Helm test hooks: leave the chart's test pod out.
       skipTests: true
       valueFiles: [../../apps/netbox/values.yaml, ../../apps/netbox/values-dev.yaml]
   destination:
